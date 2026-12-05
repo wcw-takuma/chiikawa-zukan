@@ -58,6 +58,7 @@ button,select,input{font:inherit;color:inherit}
       </div>
       <div class="tot" id="tot"></div>
     </div>
+    <div class="seg view" id="view" role="group" aria-label="收藏中或曾經有的"><button data-v="now" aria-pressed="true">收藏中</button><button data-v="past" aria-pressed="false">曾經有的</button></div>
     <div class="seg who" id="who" role="group" aria-label="誰的收藏">
       <button data-v="all" aria-pressed="true">全部</button><button data-v="me" aria-pressed="false">蝶蝶</button><button data-v="g" aria-pressed="false">關關</button><button data-v="c" aria-pressed="false">共同</button>
     </div>
@@ -86,7 +87,7 @@ button,select,input{font:inherit;color:inherit}
       <button class="tg ft" id="ft" aria-expanded="false" aria-controls="more">篩選</button>
     </div>
     <div class="seg st" id="st" role="group" aria-label="狀態">
-      <button data-v="all" aria-pressed="true">全部</button><button data-v="h" aria-pressed="false">已擁有</button><button data-v="o" aria-pressed="false">已訂未到</button><button data-v="s" aria-pressed="false">待賣出</button>
+
     </div>
     <div class="more" id="more">
       <select id="kind" aria-label="品類"></select>
@@ -120,7 +121,8 @@ button,select,input{font:inherit;color:inherit}
 .pill{font-size:13px;border-radius:999px;padding:0 8px;white-space:nowrap}
 .p-h{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
 .p-o{color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,transparent)}
-.p-s{color:var(--pink);background:color-mix(in srgb,var(--pink) 14%,transparent)}
+.p-x,.p-g{color:#6b7280;background:#eceef1}
+.p-p{color:var(--pink);background:color-mix(in srgb,var(--pink) 14%,transparent)}
 .empty{padding:48px 0;text-align:center;color:var(--sub)}
 footer{color:var(--sub);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
 </style>
@@ -250,6 +252,12 @@ dialog::backdrop{background:rgb(10 20 40/.45)}
   .meta{padding:10px 12px 12px}
 }
 </style>
+<style>
+.view{margin-top:16px;display:inline-flex;gap:18px;border:0;background:none;padding:0}
+.view button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:4px 2px;min-height:0;font-size:18px;font-weight:700;color:var(--sub);cursor:pointer}
+.view button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink);background:none}
+.who{margin-top:12px}
+</style>
 <script>
 {
 // id|名稱|角色|品類|系列|歸屬 d蝶蝶 g關關 c共同|狀態 h已擁有 o已訂未到 s待賣出|數量|備註
@@ -366,7 +374,7 @@ M0111|黑貓吉伊|吉伊|吊飾／鑰匙圈|貓咪|d|h|1||K0108
 M0098|平行吉伊|吉伊|吊飾／鑰匙圈|平行輸入|d|h|1||K0100
 M0099|平行小八|小八|吊飾／鑰匙圈|平行輸入|d|h|1||K0101
 M0103|第9週特典 秘密豪華冊子|多角色|書／雜誌|人魚島電影版|d|h|1||K0102
-M0104|第9週特典 秘密豪華冊子|多角色|書／雜誌|人魚島電影版|d|s|1|多的一本|K0102
+M0104|第9週特典 秘密豪華冊子|多角色|書／雜誌|人魚島電影版|d|p|1|多的一本|K0102
 M0105|吉伊卡哇餅卡-栗子|栗子|卡片|常設|d|h|1||K0103
 M0106|吉伊卡哇小船|其他|其他|常設|d|h|1||K0104
 M0107|BIG ISSUE 吉伊卡哇雜誌|多角色|書／雜誌|常設|d|h|1||K0105
@@ -443,12 +451,12 @@ M0180|飯糰吉伊|吉伊|娃娃|常設|g|h|1||K0159
 M0183|ANA S娃 小八|小八|S娃|ANA 聯名|d|h|1||K0162
 M0213|ANA 小八|小八|吊飾娃|ANA 聯名|d|h|1|盲盒開出|K0167
 M0187|ANA 兔兔|烏薩奇|吊飾娃|ANA 聯名|c|h|1|官網|K0165
-M0188|ANA 吉伊|吉伊|吊飾娃|ANA 聯名|c|s|1|官網|K0166
-M0189|ANA 小八|小八|吊飾娃|ANA 聯名|c|s|1|官網|K0167
-M0190|ANA 吉伊|吉伊|吊飾娃|ANA 聯名|c|s|1|Kiiro|K0166
+M0188|ANA 吉伊|吉伊|吊飾娃|ANA 聯名|c|p|1|官網|K0166
+M0189|ANA 小八|小八|吊飾娃|ANA 聯名|c|p|1|官網|K0167
+M0190|ANA 吉伊|吉伊|吊飾娃|ANA 聯名|c|p|1|Kiiro|K0166
 M0191|ANA 小八|小八|吊飾娃|ANA 聯名|d|h|1|Kiiro|K0167
-M0192|ANA 吉伊|吉伊|吊飾娃|ANA 聯名|c|s|1|Lazy|K0166
-M0193|ANA 小八|小八|吊飾娃|ANA 聯名|c|s|1|Lazy|K0167
+M0192|ANA 吉伊|吉伊|吊飾娃|ANA 聯名|c|p|1|Lazy|K0166
+M0193|ANA 小八|小八|吊飾娃|ANA 聯名|c|p|1|Lazy|K0167
 M0196|ANA 吉伊|吉伊|吊飾娃|ANA 聯名|g|h|1|湊湊團|K0166
 M0197|ANA 小八|小八|吊飾娃|ANA 聯名|d|h|1|湊湊團|K0167
 M0194|手遊便當 吉伊|吉伊|娃娃|手遊便當|g|h|1||K0168
@@ -462,7 +470,7 @@ M0222|獅薩一番賞 D賞 郎拉麵包包|獅薩|包袋／娃包|獅薩一番�
 M0216|獅薩一番賞 E賞 打工獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1||K0181
 M0217|獅薩一番賞 E賞 購物獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1||K0182
 M0218|獅薩一番賞 E賞 指揮交通獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1||K0183
-M0223|獅薩一番賞 E賞 指揮交通獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|s|1|重複|K0183
+M0223|獅薩一番賞 E賞 指揮交通獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|p|1|重複|K0183
 M0219|獅薩一番賞 E賞 考證照獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1||K0184
 M0220|獅薩一番賞 E賞 薩塔邦餅獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1||K0185
 M0221|獅薩一番賞 E賞 吃東西獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1||K0186
@@ -481,22 +489,22 @@ M0270|道奇隊小八|小八|娃娃|常設|d|h|1|小八盲盒|K0197
 M0271|草莓小八|小八|娃娃|常設|d|h|1|小八盲盒|K0211
 M0244|坐姿小八|小八|娃娃|常設|d|h|1||K0201
 M0245|豆豆眼 小八|小八|娃娃|香港豆豆眼|d|h|1|第 1 套|K0202
-M0247|豆豆眼 吉伊|吉伊|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂|K0203
-M0248|豆豆眼 烏薩奇|烏薩奇|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂|K0204
-M0249|豆豆眼 海獺師傅|海獺師傅|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂|K0205
-M0250|豆豆眼 獅薩|獅薩|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂|K0206
-M0251|豆豆眼 栗子|栗子|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂|K0207
-M0252|豆豆眼 小桃|小桃|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂|K0208
+M0247|豆豆眼 吉伊|吉伊|娃娃|香港豆豆眼|d|x|1|第 1 套|K0203
+M0248|豆豆眼 烏薩奇|烏薩奇|娃娃|香港豆豆眼|d|x|1|第 1 套|K0204
+M0249|豆豆眼 海獺師傅|海獺師傅|娃娃|香港豆豆眼|d|x|1|第 1 套|K0205
+M0250|豆豆眼 獅薩|獅薩|娃娃|香港豆豆眼|d|x|1|第 1 套|K0206
+M0251|豆豆眼 栗子|栗子|娃娃|香港豆豆眼|d|x|1|第 1 套|K0207
+M0252|豆豆眼 小桃|小桃|娃娃|香港豆豆眼|d|x|1|第 1 套|K0208
 M0253|豆豆眼 小八|小八|娃娃|香港豆豆眼|d|h|1|第 2 套|K0202
 M0254|豆豆眼 吉伊|吉伊|娃娃|香港豆豆眼|g|h|1|第 2 套|K0203
-M0255|豆豆眼 烏薩奇|烏薩奇|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂|K0204
-M0256|豆豆眼 海獺師傅|海獺師傅|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂|K0205
-M0257|豆豆眼 獅薩|獅薩|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂|K0206
-M0258|豆豆眼 栗子|栗子|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂|K0207
-M0259|豆豆眼 小桃|小桃|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂|K0208
-M0260|豆豆眼 古本屋|古本屋|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂|K0209
-M0262|豆豆眼 小八|小八|娃娃|香港豆豆眼|d|s|1|第 3 套|K0202
-M0263|豆豆眼 吉伊|吉伊|娃娃|香港豆豆眼|d|s|1|第 3 套|K0203
+M0255|豆豆眼 烏薩奇|烏薩奇|娃娃|香港豆豆眼|d|x|1|第 2 套|K0204
+M0256|豆豆眼 海獺師傅|海獺師傅|娃娃|香港豆豆眼|d|x|1|第 2 套|K0205
+M0257|豆豆眼 獅薩|獅薩|娃娃|香港豆豆眼|d|x|1|第 2 套|K0206
+M0258|豆豆眼 栗子|栗子|娃娃|香港豆豆眼|d|x|1|第 2 套|K0207
+M0259|豆豆眼 小桃|小桃|娃娃|香港豆豆眼|d|x|1|第 2 套|K0208
+M0260|豆豆眼 古本屋|古本屋|娃娃|香港豆豆眼|d|x|1|第 2 套|K0209
+M0262|豆豆眼 小八|小八|娃娃|香港豆豆眼|d|p|1|第 3 套|K0202
+M0263|豆豆眼 吉伊|吉伊|娃娃|香港豆豆眼|d|p|1|第 3 套|K0203
 M0264|豆豆眼 烏薩奇|烏薩奇|娃娃|香港豆豆眼|d|h|1|第 3 套|K0204
 M0265|豆豆眼 海獺師傅|海獺師傅|娃娃|香港豆豆眼|d|h|1|第 3 套|K0205
 M0266|豆豆眼 獅薩|獅薩|娃娃|香港豆豆眼|d|h|1|第 3 套|K0206
@@ -517,6 +525,22 @@ M0312|拉麵小八吊飾娃|小八|吊飾娃|其他系列|d|h|1||K0221
 M0313|護士那孩子吊飾娃|其他|吊飾娃|其他系列|d|o|1||K0222
 M0317|RUGOSA 辣妹吉伊景品娃|吉伊|娃娃|辣妹景品|d|o|1||K0223
 M0318|RUGOSA 辣妹小八景品娃|小八|娃娃|辣妹景品|d|o|1||K0224
+M0004|鱗片包|賽蓮|包袋／娃包|人魚島電影版|d|x|1||K0225
+M0061|扭蛋 多用途手帕-節奏感小隊|多角色|生活用品|人魚島電影版|d|x|1||K0226
+M0062|扭蛋 多用途手帕-賽蓮|賽蓮|生活用品|人魚島電影版|d|x|1||K0227
+M0123|樂園幽靈兔兔|烏薩奇|娃娃|東京樂園|d|x|1||K0228
+M0133|扭蛋 好多食物吊飾|多角色|吊飾／鑰匙圈|人魚島電影版|d|x|4|小八、吉伊、島二郎、栗子|K0229
+M0134|扭蛋 好多食物吊飾|多角色|吊飾／鑰匙圈|人魚島電影版|d|x|1|賣給小月|K0229
+M0141|扭蛋 置物架公仔|多角色|擺件／桌上公仔|人魚島電影版|d|x|4|賽蓮×2、島二郎、古本屋＆小桃|K0230
+M0144|扭蛋 多用途手帕-辣咖哩攻擊|多角色|生活用品|人魚島電影版|d|x|1||K0231
+M0145|扭蛋 多用途手帕-節奏感小隊|多角色|生活用品|人魚島電影版|d|x|1|第二張|K0226
+M0156|東京樂園 兔兔吊飾娃|烏薩奇|吊飾娃|東京樂園|d|x|1||K0232
+M0160|秋天吃肉包-兔兔|烏薩奇|娃娃|秋天吃肉包|d|g|1|送歸眠（結婚證人禮物）|K0233
+M0199|第5週特典 好心情賽蓮♪迴力車-吉伊|吉伊|玩具|人魚島電影版|d|x|1||K0234
+M0226|ANA 吊飾-吉伊|吉伊|吊飾／鑰匙圈|ANA 聯名|d|x|1|煤爐|K0235
+M0227|ANA 吊飾-小八|小八|吊飾／鑰匙圈|ANA 聯名|d|x|1|煤爐|K0236
+M0228|ANA 吊飾-兔兔|烏薩奇|吊飾／鑰匙圈|ANA 聯名|d|x|1|煤爐|K0237
+M0246|豆豆眼 古本屋|古本屋|娃娃|香港豆豆眼|d|x|1|第 1 套|K0209
 `;
 
 // 照片：之後依 M 編號補上，例如 PHOTOS.M0001 = "data:image/jpeg;base64,..."
@@ -536,15 +560,15 @@ function showG(i){
 const CH=[["吉伊","#fbe3ea","吉"],["小八","#bfdcff","八"],["烏薩奇","#ffe78a","兔"],["小桃","#ffd1b8","桃"],["栗子","#e3c7a6","栗"],["獅薩","#ffbf80","獅"],["古本屋","#b9e3dc","古本"],["海獺師傅","#d7d2c8","獺"],["賽蓮","#a9e6ef","蓮"],["其他","#e6e9ef","其他"]];
 const COL=Object.fromEntries(CH.map(c=>[c[0],c[1]])),INI=Object.fromEntries(CH.map(c=>[c[0],c[2]]));
 const grpOf=c=>c==="小人魚"?"賽蓮":COL[c]?c:"其他";
-const ST={h:"已擁有",o:"已訂未到",s:"待賣出"},OW={d:"蝶蝶",g:"關關",c:"共同"};
+const ST={h:"已擁有",o:"已訂未到",x:"已賣出",g:"送人",p:"準備賣出"},PAST=new Set(["x","g","p"]),OW={d:"蝶蝶",g:"關關",c:"共同"};
 const items=RAW.trim().split("\n").map(l=>{const[id,name,ch,kind,ser,own,st,q,note,k]=l.split("|");return{id,name,ch,g:grpOf(ch),kind,ser,own,st,q:+(q||1),note:note||"",k:k||""}});
 const $=s=>document.getElementById(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dot=g=>{const t=INI[g]||"其他";return`<span class="dot" style="background:${COL[g]||"#e6e9ef"}" aria-hidden="true">${t.length>1?`<small>${esc(t)}</small>`:esc(t)}</span>`};
-const DEF={ch:"",st:"all",own:"all",kind:"",ser:"",grp:"series",q:"",np:false};
+const DEF={view:"now",ch:"",st:"all",own:"all",kind:"",ser:"",grp:"series",q:"",np:false};
 let S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem("zukan2")||"{}"))}catch(e){}
-try{const w=new URLSearchParams(location.search).get("who");if(w==="guan"||w==="g")S.own="g";else if(w==="die"||w==="me")S.own="me";else if(w==="all")S.own="all";else if(w==="both"||w==="c")S.own="c"}catch(e){}
+try{const w=new URLSearchParams(location.search).get("who");if(w==="guan"||w==="g")S.own="g";else if(w==="die"||w==="me")S.own="me";else if(w==="all")S.own="all";else if(w==="both"||w==="c")S.own="c";const vw=new URLSearchParams(location.search).get("view");if(vw==="past"||vw==="now")S.view=vw}catch(e){}
 if(S.ch&&!COL[S.ch])S.ch="";
 const save=()=>{try{localStorage.setItem("zukan2",JSON.stringify(S))}catch(e){}};
 const ownOk=i=>S.own==="all"||(S.own==="me"?i.own!=="g":S.own==="g"?i.own!=="d":i.own==="c");
@@ -556,9 +580,16 @@ fill($("kind"),"全部品類",uniq("kind"));
 fill($("ser"),"全部系列",uniq("ser"));
 
 function render(){
-  const base=items.filter(ownOk);
+  const all=items.filter(ownOk),past=S.view==="past";
+  const base=all.filter(i=>PAST.has(i.st)===past);
+  const STS=past?[["all","全部"],["x","已賣出"],["g","送人"],["p","準備賣出"]]:[["all","全部"],["h","已擁有"],["o","已訂未到"]];
+  if(!STS.some(([v])=>v===S.st))S.st="all";
+  $("st").innerHTML=STS.map(([v,l])=>`<button data-v="${v}" aria-pressed="${S.st===v}">${l}</button>`).join("");
+  $("st").style.gridTemplateColumns=`repeat(${STS.length===3?3:2},1fr)`;
+  document.querySelectorAll("#view button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.view));
   const T=$("tot");
-  T.innerHTML=[["",sum(base.filter(i=>i.st!=="s")),"收藏件數"],["",sum(base.filter(i=>i.st==="h")),"已擁有"],["o",sum(base.filter(i=>i.st==="o")),"已訂未到"],["s",sum(base.filter(i=>i.st==="s")),"待賣出"]].map(([c,n,l])=>`<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join("");
+  T.innerHTML=(past?[["",sum(base),"曾經有的"],["s",sum(base.filter(i=>i.st==="x")),"已賣出"],["",sum(base.filter(i=>i.st==="g")),"送人"],["o",sum(base.filter(i=>i.st==="p")),"準備賣出"]]
+    :[["",sum(base),"收藏件數"],["",sum(base.filter(i=>i.st==="h")),"已擁有"],["o",sum(base.filter(i=>i.st==="o")),"已訂未到"],["s",sum(all.filter(i=>PAST.has(i.st))),"曾經有的"]]).map(([c,n,l])=>`<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join("");
   const counts={};base.forEach(i=>counts[i.g]=(counts[i.g]||0)+i.q);
   $("chars").innerHTML=`<button class="ch" data-c="" aria-pressed="${!S.ch}"><span class="dot" style="background:var(--band)" aria-hidden="true">全</span><span class="n">全部角色</span><span class="c">${sum(base)}</span></button>`+CH.filter(([c])=>counts[c]).map(([c])=>`<button class="ch" data-c="${esc(c)}" aria-pressed="${S.ch===c}">${dot(c)}<span class="n">${esc(c)}</span><span class="c">${counts[c]}</span></button>`).join("");
   const q=S.q.trim().toLowerCase();
@@ -601,6 +632,7 @@ $("dx").addEventListener("click",()=>$("dlg").close());
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
 $("np").addEventListener("click",()=>{S.np=!S.np;render()});
 $("ft").addEventListener("click",()=>{const o=$("more").classList.toggle("open");$("ft").setAttribute("aria-expanded",o)});
+$("view").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.view=b.dataset.v;S.st="all";render()}});
 $("who").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.own=b.dataset.v;render()}});
 $("dlg").addEventListener("close",()=>{CUR=null});
 
