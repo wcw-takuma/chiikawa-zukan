@@ -202,7 +202,8 @@ dialog::backdrop{background:rgb(10 20 40/.45)}
 <style>
 /* 電腦版：左側篩選欄＋右側收藏 */
 @media(min-width:1024px){
-  body{display:grid;grid-template-columns:380px minmax(0,1fr)}
+  body{display:grid;grid-template-columns:380px minmax(0,1fr);max-width:1940px;margin:0 auto}
+  header.top{box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
   header.top,footer{grid-column:1/-1}
     header .wrap,footer .wrap,.album .wrap{max-width:1500px;margin:0 auto}
   header.top,footer{padding-left:416px;padding-right:40px}
@@ -215,7 +216,7 @@ dialog::backdrop{background:rgb(10 20 40/.45)}
   .ch{width:84px;padding:10px 4px 8px}
   .ch .dot{width:44px;height:44px;font-size:20px}
   .ch .n,.ch .c{font-size:13px}
-  .bar{grid-column:1;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;background:none;backdrop-filter:none;border-bottom:0;border-right:1px solid var(--line);padding:28px 40px 28px 56px}
+  .bar{grid-column:1;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;background:none;backdrop-filter:none;border-bottom:0;border-right:1px solid var(--line);padding:28px 40px 28px 64px}
   .bar .wrap{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:14px}
   .bar .wrap::before{order:-2;content:"篩選";font-family:Huninn,sans-serif;font-size:26px}
   .ctl input{width:100%}
