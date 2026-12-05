@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>蝶蝶的吉伊卡哇圖鑑</title>
+<title>蝶蝶與關關的吉伊卡哇圖鑑</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@ button,select,input{font:inherit;color:inherit}
   <div class="wrap">
     <div class="head">
       <div>
-        <h1>蝶蝶的吉伊卡哇圖鑑</h1>
+        <h1 id="ttl">蝶蝶與關關的吉伊卡哇圖鑑</h1>
         <p>資料取自吉帳本「物品明細」，2026/12/5 整理；不顯示任何金額</p>
       </div>
       <div class="tot" id="tot"></div>
@@ -70,17 +70,22 @@ button,select,input{font:inherit;color:inherit}
 .tg{min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;cursor:pointer;white-space:nowrap}
 .tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ctl .rs{border:0;background:none;color:var(--blue);cursor:pointer;min-height:40px;padding:0 6px}
+.who{margin-bottom:10px;width:max-content}
+.who button{min-height:46px;padding:0 22px;font-size:17px;font-weight:600}
+@media(max-width:600px){.who{width:auto}}
 .cnt{font-size:14px;color:var(--sub);margin-top:8px}
 @media(max-width:600px){.ctl select{flex:1 1 40%}.seg{flex:1 1 100%}.seg button{flex:1;padding:0 6px}}
 </style>
 <div class="band bar">
   <div class="wrap">
+    <div class="seg who" id="who" role="group" aria-label="誰的收藏">
+      <button data-v="me" aria-pressed="false">蝶蝶</button><button data-v="g" aria-pressed="false">關關</button><button data-v="all" aria-pressed="true">全部</button>
+    </div>
     <div class="ctl">
       <input id="q" type="search" placeholder="搜尋名稱、系列或 M 編號" aria-label="搜尋">
       <div class="seg" id="st" role="group" aria-label="狀態">
         <button data-v="all" aria-pressed="true">全部</button><button data-v="h" aria-pressed="false">已擁有</button><button data-v="o" aria-pressed="false">已訂未到</button><button data-v="s" aria-pressed="false">待賣出</button>
       </div>
-      <select id="own" aria-label="歸屬"><option value="me">我的（含共同）</option><option value="g">關關的</option><option value="all">兩人全部</option></select>
       <select id="kind" aria-label="品類"></select>
       <select id="ser" aria-label="系列"></select>
       <select id="grp" aria-label="分組方式"><option value="series">依系列分組</option><option value="char">依角色分組</option><option value="none">不分組</option></select>
@@ -417,11 +422,12 @@ const items=RAW.trim().split("\n").map(l=>{const[id,name,ch,kind,ser,own,st,q,no
 const $=s=>document.getElementById(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dot=g=>{const t=INI[g]||"其他";return`<span class="dot" style="background:${COL[g]||"#e6e9ef"}" aria-hidden="true">${t.length>1?`<small>${esc(t)}</small>`:esc(t)}</span>`};
-const DEF={ch:"",st:"all",own:"me",kind:"",ser:"",grp:"series",q:"",np:false};
+const DEF={ch:"",st:"all",own:"all",kind:"",ser:"",grp:"series",q:"",np:false};
 let S={...DEF};
-try{Object.assign(S,JSON.parse(localStorage.getItem("zukan")||"{}"))}catch(e){}
+try{Object.assign(S,JSON.parse(localStorage.getItem("zukan2")||"{}"))}catch(e){}
+try{const w=new URLSearchParams(location.search).get("who");if(w==="guan"||w==="g")S.own="g";else if(w==="die"||w==="me")S.own="me";else if(w==="all")S.own="all"}catch(e){}
 if(S.ch&&!COL[S.ch])S.ch="";
-const save=()=>{try{localStorage.setItem("zukan",JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem("zukan2",JSON.stringify(S))}catch(e){}};
 const ownOk=i=>S.own==="all"||(S.own==="me"?i.own!=="g":i.own==="g");
 const sum=a=>a.reduce((n,i)=>n+i.q,0);
 
@@ -451,7 +457,9 @@ function render(){
   }
   $("album").innerHTML=html;
   document.querySelectorAll("#st button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.st));
-  $("np").setAttribute("aria-pressed",!!S.np);$("own").value=S.own;$("kind").value=S.kind;$("ser").value=S.ser;$("grp").value=S.grp;if($("q").value!==S.q)$("q").value=S.q;
+  document.querySelectorAll("#who button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.own));
+  {const t={me:"蝶蝶的吉伊卡哇圖鑑",g:"關關的吉伊卡哇圖鑑",all:"蝶蝶與關關的吉伊卡哇圖鑑"}[S.own]||"蝶蝶與關關的吉伊卡哇圖鑑";$("ttl").textContent=t;document.title=t;}
+  $("np").setAttribute("aria-pressed",!!S.np);$("kind").value=S.kind;$("ser").value=S.ser;$("grp").value=S.grp;if($("q").value!==S.q)$("q").value=S.q;
   save();
 }
 
@@ -466,13 +474,14 @@ function open(id){
 
 $("chars").addEventListener("click",e=>{const b=e.target.closest(".ch");if(b){S.ch=b.dataset.c;render()}});
 $("st").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.st=b.dataset.v;render()}});
-["own","kind","ser","grp"].forEach(k=>$(k).addEventListener("change",e=>{S[k]=e.target.value;render()}));
+["kind","ser","grp"].forEach(k=>$(k).addEventListener("change",e=>{S[k]=e.target.value;render()}));
 $("q").addEventListener("input",e=>{S.q=e.target.value;render()});
-$("rs").addEventListener("click",()=>{S={...DEF};render()});
+$("rs").addEventListener("click",()=>{S={...DEF,own:S.own};render()});
 $("album").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)open(c.dataset.id)});
 $("dx").addEventListener("click",()=>$("dlg").close());
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
 $("np").addEventListener("click",()=>{S.np=!S.np;render()});
+$("who").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.own=b.dataset.v;render()}});
 $("dlg").addEventListener("close",()=>{CUR=null});
 
 async function shrink(file){
