@@ -71,7 +71,7 @@ button,select,input{font:inherit;color:inherit}
 .tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ctl .rs{border:0;background:none;color:var(--blue);cursor:pointer;min-height:40px;padding:0 6px}
 .who{margin-bottom:10px;width:max-content}
-.who button{min-height:46px;padding:0 22px;font-size:17px;font-weight:600}
+.who button{min-height:46px;padding:0 20px;font-size:17px;font-weight:600}
 @media(max-width:600px){.who{width:auto}}
 .cnt{font-size:14px;color:var(--sub);margin-top:8px}
 @media(max-width:600px){.ctl select{flex:1 1 40%}.seg{flex:1 1 100%}.seg button{flex:1;padding:0 6px}}
@@ -79,7 +79,7 @@ button,select,input{font:inherit;color:inherit}
 <div class="band bar">
   <div class="wrap">
     <div class="seg who" id="who" role="group" aria-label="誰的收藏">
-      <button data-v="me" aria-pressed="false">蝶蝶</button><button data-v="g" aria-pressed="false">關關</button><button data-v="all" aria-pressed="true">全部</button>
+      <button data-v="me" aria-pressed="false">蝶蝶</button><button data-v="g" aria-pressed="false">關關</button><button data-v="c" aria-pressed="false">共同</button><button data-v="all" aria-pressed="true">全部</button>
     </div>
     <div class="ctl">
       <input id="q" type="search" placeholder="搜尋名稱、系列或 M 編號" aria-label="搜尋">
@@ -425,10 +425,10 @@ const dot=g=>{const t=INI[g]||"其他";return`<span class="dot" style="backgroun
 const DEF={ch:"",st:"all",own:"all",kind:"",ser:"",grp:"series",q:"",np:false};
 let S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem("zukan2")||"{}"))}catch(e){}
-try{const w=new URLSearchParams(location.search).get("who");if(w==="guan"||w==="g")S.own="g";else if(w==="die"||w==="me")S.own="me";else if(w==="all")S.own="all"}catch(e){}
+try{const w=new URLSearchParams(location.search).get("who");if(w==="guan"||w==="g")S.own="g";else if(w==="die"||w==="me")S.own="me";else if(w==="all")S.own="all";else if(w==="both"||w==="c")S.own="c"}catch(e){}
 if(S.ch&&!COL[S.ch])S.ch="";
 const save=()=>{try{localStorage.setItem("zukan2",JSON.stringify(S))}catch(e){}};
-const ownOk=i=>S.own==="all"||(S.own==="me"?i.own!=="g":i.own==="g");
+const ownOk=i=>S.own==="all"||(S.own==="me"?i.own!=="g":S.own==="g"?i.own!=="d":i.own==="c");
 const sum=a=>a.reduce((n,i)=>n+i.q,0);
 
 const fill=(el,label,vals)=>{el.innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join("")};
@@ -458,7 +458,7 @@ function render(){
   $("album").innerHTML=html;
   document.querySelectorAll("#st button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.st));
   document.querySelectorAll("#who button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.own));
-  {const t={me:"蝶蝶的吉伊卡哇圖鑑",g:"關關的吉伊卡哇圖鑑",all:"蝶蝶與關關的吉伊卡哇圖鑑"}[S.own]||"蝶蝶與關關的吉伊卡哇圖鑑";$("ttl").textContent=t;document.title=t;}
+  {const t={me:"蝶蝶的吉伊卡哇圖鑑",g:"關關的吉伊卡哇圖鑑",c:"蝶蝶與關關共同的吉伊卡哇",all:"蝶蝶與關關的吉伊卡哇圖鑑"}[S.own]||"蝶蝶與關關的吉伊卡哇圖鑑";$("ttl").textContent=t;document.title=t;}
   $("np").setAttribute("aria-pressed",!!S.np);$("kind").value=S.kind;$("ser").value=S.ser;$("grp").value=S.grp;if($("q").value!==S.q)$("q").value=S.q;
   save();
 }
