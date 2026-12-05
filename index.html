@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蝶蝶的吉伊卡哇圖鑑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby, soft and tidy
+   IDEA a collector's sticker album: every piece has its own slot, grouped by series, characters as tabs
+   PICTURE the character tab band with live counts, then the album of cards itself
+   COLOUR sky blue band (小八) on white, ink navy, pink accent for 待賣出, amber for 已訂未到
+   TYPE Huninn (rounded TC) for titles + Noto Sans TC
+   LAYOUT title and totals across the top, character band full width, filters, album grid; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151f);--ink:light-dark(#1d2a44,#e8eefa);--sub:light-dark(#5a6680,#a3afc6);--band:light-dark(#d6ebff,#1b2a44);--card:light-dark(#ffffff,#172033);--line:light-dark(#dfe6f0,#2a3650);--soft:light-dark(#f3f7fc,#141c2b);--blue:light-dark(#2f6fd6,#7fb0ff);--pink:light-dark(#d6457a,#ff8fb6);--amber:light-dark(#a86a00,#ffc65c);--green:light-dark(#2e8a57,#6fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;letter-spacing:-.01em}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);padding-bottom:0}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+.head h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;text-wrap:balance}
+.head p{margin:6px 0 0;color:var(--sub);font-size:15px}
+.tot{display:flex;flex-wrap:wrap;gap:10px 28px}
+.tot div{display:flex;flex-direction:column}
+.tot b{font-family:Huninn,sans-serif;font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1}
+.tot span{font-size:14px;color:var(--sub)}
+.tot .o b{color:var(--amber)}.tot .s b{color:var(--pink)}
+.chars{display:flex;gap:10px;overflow-x:auto;padding:22px 0 18px;scroll-snap-type:x proximity}
+.ch{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;width:86px;padding:10px 4px 8px;border:2px solid transparent;border-radius:18px;background:color-mix(in srgb,var(--card) 70%,transparent);cursor:pointer}
+.ch:hover{background:var(--card)}
+.ch[aria-pressed=true]{border-color:var(--ink);background:var(--card)}
+.dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:Huninn,sans-serif;font-size:20px;color:#1d2a44;box-shadow:inset 0 -5px 0 rgb(0 0 0/.08)}
+.ch .n{font-size:14px;line-height:1.2;text-align:center}
+.ch .c{font-size:13px;color:var(--sub)}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>蝶蝶的吉伊卡哇圖鑑</h1>
+        <p>資料取自吉帳本「物品明細」，2026/12/5 整理；不顯示任何金額</p>
+      </div>
+      <div class="tot" id="tot"></div>
+    </div>
+    <div class="chars" id="chars" role="group" aria-label="依角色篩選"></div>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;cursor:pointer;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl select,.ctl input{min-height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;font-size:16px}
+.ctl input{flex:1 1 180px}
+.tg{min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;cursor:pointer;white-space:nowrap}
+.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl .rs{border:0;background:none;color:var(--blue);cursor:pointer;min-height:40px;padding:0 6px}
+.cnt{font-size:14px;color:var(--sub);margin-top:8px}
+@media(max-width:600px){.ctl select{flex:1 1 40%}.seg{flex:1 1 100%}.seg button{flex:1;padding:0 6px}}
+</style>
+<div class="band bar">
+  <div class="wrap">
+    <div class="ctl">
+      <input id="q" type="search" placeholder="搜尋名稱、系列或 M 編號" aria-label="搜尋">
+      <div class="seg" id="st" role="group" aria-label="狀態">
+        <button data-v="all" aria-pressed="true">全部</button><button data-v="h" aria-pressed="false">已擁有</button><button data-v="o" aria-pressed="false">已訂未到</button><button data-v="s" aria-pressed="false">待賣出</button>
+      </div>
+      <select id="own" aria-label="歸屬"><option value="me">我的（含共同）</option><option value="g">關關的</option><option value="all">兩人全部</option></select>
+      <select id="kind" aria-label="品類"></select>
+      <select id="ser" aria-label="系列"></select>
+      <select id="grp" aria-label="分組方式"><option value="series">依系列分組</option><option value="char">依角色分組</option><option value="none">不分組</option></select>
+      <button class="tg" id="np" aria-pressed="false">只看缺照片</button>
+      <button class="rs" id="rs">清除篩選</button>
+    </div>
+    <div class="cnt" id="cnt" aria-live="polite"></div>
+  </div>
+</div>
+
+<style>
+.album{padding-top:8px}
+.sec{margin-top:26px}
+.sec h2{font-size:24px;margin:0 0 12px;display:flex;align-items:baseline;gap:10px}
+.sec h2 small{font-family:"Noto Sans TC",sans-serif;font-size:14px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0;overflow:hidden;cursor:pointer;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.ph{aspect-ratio:1;position:relative;display:grid;place-items:center;background:var(--soft)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .dot{width:64px;height:64px;font-size:28px}
+.dot small{font-size:.72em;letter-spacing:-.04em}
+.ph .q{position:absolute;right:8px;top:8px;background:var(--ink);color:var(--bg);font-size:13px;border-radius:999px;padding:1px 8px}
+.ph .ow{position:absolute;left:8px;top:8px;font-size:13px;border-radius:999px;padding:1px 8px;background:var(--card);border:1px solid var(--line)}
+.meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nm{font-size:15px;line-height:1.35;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt{font-size:13px;color:var(--sub);line-height:1.3}
+.sm{font-size:13px;color:var(--sub);display:flex;justify-content:space-between;gap:6px;margin-top:auto}
+.pill{font-size:13px;border-radius:999px;padding:0 8px;white-space:nowrap}
+.p-h{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.p-o{color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,transparent)}
+.p-s{color:var(--pink);background:color-mix(in srgb,var(--pink) 14%,transparent)}
+.empty{padding:48px 0;text-align:center;color:var(--sub)}
+footer{color:var(--sub);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
+</style>
+<main class="band album"><div class="wrap" id="album"></div></main>
+
+<style>
+dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.25)}
+dialog::backdrop{background:rgb(10 20 40/.45)}
+.dph{aspect-ratio:4/3;display:grid;place-items:center;background:var(--soft);position:relative}
+.dph .dot{width:96px;height:96px;font-size:40px}
+.dph p{position:absolute;bottom:10px;margin:0;font-size:13px;color:var(--sub)}
+.dbody{padding:18px 20px 20px}
+.dbody h3{font-size:24px;line-height:1.2;margin:0 0 12px}
+.dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:15px}
+.dl dt{color:var(--sub)}.dl dd{margin:0}
+.up{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.ub{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--bg);cursor:pointer}
+.ub2{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer}
+#um{font-size:14px;color:var(--sub)}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-size:22px;line-height:1}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="dph" id="dph"></div><button class="x" id="dx" aria-label="關閉">×</button><div class="dbody"><h3 id="dt"></h3><dl class="dl" id="dd"></dl><div class="up" id="up" hidden><label class="ub" for="fi" id="fl">上傳照片</label><input id="fi" type="file" accept="image/*" hidden><button class="ub2" id="rm" hidden>移除照片</button><span id="um" aria-live="polite"></span></div></div></dialog>
+
+<footer class="band"><div class="wrap">點開卡片可以上傳自己拍的照片（只有你看得到上傳按鈕）。排除了代購、送人、已賣出、已取消的項目。</div></footer>
+
+<script>
+{
+// id|名稱|角色|品類|系列|歸屬 d蝶蝶 g關關 c共同|狀態 h已擁有 o已訂未到 s待賣出|數量|備註
+const RAW=`M0001|正常臉賽蓮吊飾娃|賽蓮|吊飾娃|人魚島電影版|d|h|1|
+M0002|辣到的賽蓮吊飾娃|賽蓮|吊飾娃|人魚島電影版|d|h|1|
+M0003|賽蓮鑰匙圈|賽蓮|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0005|發光賽蓮吊飾|賽蓮|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0006|賽蓮小人魚螢幕掛|小人魚|生活用品|人魚島電影版|d|h|1|
+M0007|長耳吉伊|吉伊|吊飾娃|常設|g|h|1|
+M0008|賽蓮S娃|賽蓮|S娃|人魚島電影版|d|h|1|
+M0009|第2週特典 前導視覺海報|多角色|海報|人魚島電影版|d|h|1|山洞划船
+M0010|人魚島餅卡-賽蓮|賽蓮|卡片|人魚島電影版|d|h|1|
+M0011|人魚島餅卡-人魚|小人魚|卡片|人魚島電影版|d|h|1|
+M0012|人魚島餅卡-小八|小八|卡片|人魚島電影版|d|h|1|
+M0013|人魚島餅卡-獅薩|獅薩|卡片|人魚島電影版|d|h|1|
+M0014|人魚島餅卡-古本屋|古本屋|卡片|人魚島電影版|d|h|2|
+M0015|人魚島餅卡-一葉二葉|一葉／二葉|卡片|人魚島電影版|d|h|1|
+M0016|人魚島餅卡-小八、兔兔、古本屋|多角色|卡片|人魚島電影版|d|h|1|
+M0017|賽蓮吊飾-水波圖案|賽蓮|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0018|賽蓮大頭包包|賽蓮|包袋／娃包|人魚島電影版|d|h|1|
+M0019|7-11 特典小卡-人魚島全員|多角色|卡片|人魚島電影版|d|h|3|
+M0020|第3週特典 主視覺海報|多角色|海報|人魚島電影版|d|h|1|
+M0021|金屬鑰匙圈盲盒-曬黑三小隻|多角色|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0276|金屬鑰匙圈盲盒-味噌試吃賽蓮|賽蓮|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0023|第4週特典 夏日草裙海報-小八|小八|海報|人魚島電影版|d|h|1|
+M0280|第4週特典 夏日草裙海報-吉伊|吉伊|海報|人魚島電影版|d|h|1|
+M0281|第4週特典 夏日草裙海報-烏薩奇|烏薩奇|海報|人魚島電影版|d|h|1|
+M0024|羊年吉伊卡哇福袋|多角色|其他|福袋|g|h|1|
+M0025|小人魚吊飾娃|小人魚|吊飾娃|人魚島電影版|d|h|1|
+M0026|小人魚吊飾娃|小人魚|吊飾娃|人魚島電影版|d|h|1|
+M0027|小人魚吊飾娃|小人魚|吊飾娃|人魚島電影版|d|h|1|
+M0028|一葉吊飾娃|一葉／二葉|吊飾娃|人魚島電影版|d|h|1|
+M0029|二葉吊飾娃|一葉／二葉|吊飾娃|人魚島電影版|d|h|1|
+M0030|第5週特典 好心情賽蓮迴力車-小八|小八|玩具|人魚島電影版|d|h|1|
+M0031|第5週特典 好心情賽蓮迴力車-吉伊|吉伊|玩具|人魚島電影版|g|h|1|
+M0198|第5週特典 好心情賽蓮迴力車-烏薩奇|烏薩奇|玩具|人魚島電影版|c|h|1|
+M0032|賽蓮書籤|賽蓮|文具／書籤|人魚島電影版|d|h|1|
+M0033|扭蛋 托特包-賽蓮|賽蓮|包袋／娃包|人魚島電影版|d|h|1|
+M0181|扭蛋 托特包-賽蓮|賽蓮|包袋／娃包|人魚島電影版|d|h|1|第二個
+M0165|扭蛋 托特包-烏薩奇|烏薩奇|包袋／娃包|人魚島電影版|d|h|1|
+M0034|人魚島場刊|多角色|書／雜誌|人魚島電影版|d|h|1|日本限定
+M0035|扭蛋 麻糬臉吊飾-賽蓮|賽蓮|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0036|扭蛋 桌上公仔-賽蓮筆架|賽蓮|擺件|人魚島電影版|d|h|1|
+M0037|吉伊托特包|吉伊|包袋／娃包|常設|g|h|1|
+M0038|睡衣吉伊|吉伊|吊飾娃|睡衣|g|h|1|
+M0040|夜市特展 討伐棒特典|吉伊|玩具|夜市特展|d|h|1|
+M0041|夜市特展 小八吊飾娃|小八|吊飾娃|夜市特展|d|h|1|
+M0042|夜市特展 烏薩奇吊飾娃|烏薩奇|吊飾娃|夜市特展|d|h|1|
+M0043|夜市特展 吉伊吊飾娃|吉伊|吊飾娃|夜市特展|g|h|1|
+M0045|夜市特展 獅薩S娃|獅薩|S娃|夜市特展|d|h|1|
+M0046|夜市特展 小八胸針|小八|胸針|夜市特展|d|h|1|
+M0047|夜市特展 吉伊胸針|吉伊|胸針|夜市特展|g|h|1|
+M0050|人魚島透卡一套|多角色|卡片|人魚島電影版|d|h|1|
+M0051|第6週特典 登島冒險！雙層海報組|多角色|海報|人魚島電影版|d|h|1|
+M0052|幽靈小八|小八|吊飾娃|妖怪之森|d|h|1|
+M0053|幽靈吉伊|吉伊|吊飾娃|妖怪之森|g|h|1|
+M0054|第7週特典 迷你公仔吊飾第2彈-賽蓮|賽蓮|迷你公仔|人魚島電影版|d|h|1|
+M0277|第7週特典 迷你公仔吊飾第2彈-島二郎|島二郎|迷你公仔|人魚島電影版|d|h|1|
+M0278|第7週特典 迷你公仔吊飾第2彈-一葉|一葉／二葉|迷你公仔|人魚島電影版|d|h|1|
+M0279|第7週特典 迷你公仔吊飾第2彈-二葉|一葉／二葉|迷你公仔|人魚島電影版|d|h|1|
+M0056|稻荷達摩吉伊|吉伊|S娃|稻荷／達摩|g|h|1|
+M0057|稻荷達摩小八|小八|S娃|稻荷／達摩|d|h|1|
+M0058|烏薩奇睡衣扭蛋|烏薩奇|迷你公仔|睡衣|d|h|1|
+M0059|小八坐姿扭蛋|小八|迷你公仔|常設|d|h|1|
+M0060|扭蛋 多用途手帕-賽蓮|賽蓮|生活用品|人魚島電影版|d|h|1|
+M0302|扭蛋 多用途手帕-節奏感小隊|多角色|生活用品|人魚島電影版|d|h|1|
+M0303|扭蛋 多用途手帕-全員|多角色|生活用品|人魚島電影版|d|h|1|
+M0304|扭蛋 多用途手帕-島二郎|島二郎|生活用品|人魚島電影版|d|h|1|
+M0306|扭蛋 多用途手帕-辣咖哩攻擊|多角色|生活用品|人魚島電影版|d|h|1|
+M0063|4DX 加碼特典 主視覺海報|多角色|海報|人魚島電影版|d|h|1|
+M0064|第8週特典 海草晃晃書籤-吉伊|吉伊|文具／書籤|人魚島電影版|d|h|1|
+M0282|第8週特典 海草晃晃書籤-小八|小八|文具／書籤|人魚島電影版|d|h|1|
+M0283|第8週特典 海草晃晃書籤-烏薩奇|烏薩奇|文具／書籤|人魚島電影版|d|h|1|
+M0065|菠蘿油小八|小八|娃娃|常設|d|h|1|
+M0066|達摩小八|小八|娃娃|稻荷／達摩|d|h|1|
+M0067|泰迪小八|小八|娃娃|常設|d|h|1|
+M0068|招福小八|小八|吊飾／鑰匙圈|招福|d|h|1|吊飾
+M0069|招福小八|小八|擺件|招福|d|h|1|公仔
+M0070|牛奶小八|小八|娃娃|常設|d|h|1|
+M0071|牛奶獅薩|獅薩|娃娃|常設|d|h|1|
+M0072|稻荷吉伊|吉伊|娃娃|稻荷／達摩|g|h|1|
+M0073|稻荷小八|小八|娃娃|稻荷／達摩|d|h|1|
+M0074|睡衣小八|小八|吊飾娃|睡衣|d|h|1|
+M0075|垂耳兔吉伊|吉伊|娃娃|垂耳兔|g|h|1|
+M0078|垂耳兔小八|小八|娃娃|垂耳兔|d|h|1|
+M0077|麥當勞-吉伊|吉伊|玩具|麥當勞|d|h|1|
+M0284|麥當勞-小八|小八|玩具|麥當勞|d|h|1|
+M0285|麥當勞-烏薩奇|烏薩奇|玩具|麥當勞|d|h|1|
+M0286|麥當勞-海獺師傅|海獺師傅|玩具|麥當勞|d|h|1|
+M0287|麥當勞-獅薩|獅薩|玩具|麥當勞|d|h|1|
+M0288|麥當勞-栗子|栗子|玩具|麥當勞|d|h|1|
+M0289|麥當勞-小桃|小桃|玩具|麥當勞|d|h|1|
+M0290|麥當勞-古本屋|古本屋|玩具|麥當勞|d|h|1|
+M0079|恐龍吉伊|吉伊|娃娃|恐龍|g|h|1|
+M0080|恐龍小八|小八|娃娃|恐龍|d|h|1|
+M0081|人魚島壓克力立牌-吉伊|吉伊|立牌|人魚島電影版|d|h|1|
+M0082|人魚島壓克力立牌-吉伊|吉伊|立牌|人魚島電影版|g|h|1|
+M0084|人魚島壓克力立牌-獅薩|獅薩|立牌|人魚島電影版|d|h|1|
+M0090|人魚島壓克力立牌-小八|小八|立牌|人魚島電影版|d|h|1|
+M0091|人魚島壓克力立牌-海獺師傅|海獺師傅|立牌|人魚島電影版|d|h|1|
+M0092|人魚島壓克力立牌-烏薩奇|烏薩奇|立牌|人魚島電影版|d|h|1|
+M0093|人魚島壓克力立牌-小桃|小桃|立牌|人魚島電影版|d|h|1|
+M0094|人魚島壓克力立牌-古本屋|古本屋|立牌|人魚島電影版|d|h|1|
+M0095|人魚島壓克力立牌-栗子|栗子|立牌|人魚島電影版|d|h|1|
+M0085|討伐人魚島景品-小八|小八|吊飾娃|人魚島電影版|d|h|1|藍
+M0291|討伐人魚島景品-烏薩奇|烏薩奇|吊飾娃|人魚島電影版|d|h|1|黃
+M0088|吉伊卡哇娃包|其他|包袋／娃包|常設|d|h|1|
+M0089|吉伊卡哇娃包|其他|包袋／娃包|常設|g|h|1|
+M0096|狸貓吉伊|吉伊|吊飾／鑰匙圈|貓咪|d|h|1|
+M0097|狸貓小八|小八|吊飾／鑰匙圈|貓咪|d|h|1|
+M0110|黑貓小八|小八|吊飾／鑰匙圈|貓咪|d|h|1|
+M0111|黑貓吉伊|吉伊|吊飾／鑰匙圈|貓咪|d|h|1|
+M0098|平行吉伊|吉伊|吊飾／鑰匙圈|平行輸入|d|h|1|
+M0099|平行小八|小八|吊飾／鑰匙圈|平行輸入|d|h|1|
+M0103|第9週特典 秘密豪華冊子|多角色|書／雜誌|人魚島電影版|d|h|1|
+M0104|第9週特典 秘密豪華冊子|多角色|書／雜誌|人魚島電影版|d|s|1|多的一本
+M0105|吉伊卡哇餅卡-栗子|栗子|卡片|常設|d|h|1|
+M0106|吉伊卡哇小船|其他|其他|常設|d|h|1|
+M0107|BIG ISSUE 吉伊卡哇雜誌|多角色|書／雜誌|常設|d|h|1|
+M0108|高捷娃包|其他|包袋／娃包|常設|d|h|1|
+M0109|高捷娃包|其他|包袋／娃包|常設|g|h|1|
+M0112|扭蛋 造型收納包-烏薩奇|烏薩奇|包袋／娃包|人魚島電影版|d|h|1|
+M0113|扭蛋 造型收納包-小八|小八|包袋／娃包|人魚島電影版|d|h|1|
+M0114|扭蛋 好多食物吊飾-吉伊|吉伊|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0115|扭蛋 好多食物吊飾-小桃|小桃|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0130|扭蛋 好多食物吊飾-吉伊|吉伊|吊飾／鑰匙圈|人魚島電影版|d|h|1|第二顆
+M0295|扭蛋 好多食物吊飾-小八|小八|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0296|扭蛋 好多食物吊飾-烏薩奇|烏薩奇|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0297|扭蛋 好多食物吊飾-小桃|小桃|吊飾／鑰匙圈|人魚島電影版|d|h|1|第二顆
+M0298|扭蛋 好多食物吊飾-栗子|栗子|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0299|扭蛋 好多食物吊飾-島二郎|島二郎|吊飾／鑰匙圈|人魚島電影版|d|h|1|
+M0300|扭蛋 好多食物吊飾-一葉二葉|一葉／二葉|吊飾／鑰匙圈|人魚島電影版|d|h|1|隱藏版
+M0116|吉伊馬卡龍扭蛋|吉伊|吊飾／鑰匙圈|馬卡龍|d|h|1|
+M0117|小桃馬卡龍扭蛋|小桃|吊飾／鑰匙圈|馬卡龍|d|h|1|
+M0120|小八馬卡龍|小八|吊飾／鑰匙圈|馬卡龍|d|h|1|
+M0118|長億豆豆眼小八|小八|娃娃|常設|d|h|1|
+M0119|2026 萬聖獅薩|獅薩|吊飾／鑰匙圈|萬聖|d|h|1|
+M0121|扭蛋 置物架公仔-賽蓮|賽蓮|擺件|人魚島電影版|d|h|1|
+M0292|扭蛋 置物架公仔-三小隻小船|多角色|擺件|人魚島電影版|d|h|1|
+M0293|扭蛋 置物架公仔-島二郎＋吉伊小八|多角色|擺件|人魚島電影版|d|h|1|
+M0294|扭蛋 置物架公仔-小桃＋古本屋|多角色|擺件|人魚島電影版|d|h|1|
+M0138|扭蛋 置物架公仔-古本屋＆小桃筆筒|多角色|擺件|人魚島電影版|d|h|1|
+M0139|扭蛋 置物架公仔-賽蓮筆架|賽蓮|擺件|人魚島電影版|d|h|1|
+M0140|扭蛋 置物架公仔-三小隻小船|多角色|擺件|人魚島電影版|d|h|1|第二個
+M0129|扭蛋 桌上公仔-島二郎手機架|島二郎|擺件|人魚島電影版|d|h|1|
+M0122|樂園幽靈吉伊|吉伊|娃娃|東京樂園|g|h|1|
+M0124|小八 E 賞別針|小八|胸針|小八一番賞|d|h|1|
+M0128|寶寶小八|小八|吊飾／鑰匙圈|小八一番賞|d|h|1|
+M0143|平頭 E 賞|其他|其他|小八一番賞|d|h|1|
+M0214|小八一番賞 3 抽|小八|其他|小八一番賞|d|h|3|哪一賞待確認
+M0125|辣咖哩娃包|其他|包袋／娃包|人魚島電影版|d|h|1|
+M0126|賽蓮正常臉別針|賽蓮|胸針|人魚島電影版|d|h|1|
+M0127|討伐棒小八|小八|玩具|人魚島電影版|d|h|1|
+M0135|討伐棒吉伊|吉伊|玩具|人魚島電影版|d|h|1|
+M0137|賽蓮相框|賽蓮|擺件|人魚島電影版|d|h|1|
+M0142|小八討伐|小八|吊飾娃|人魚島電影版|d|h|1|
+M0146|吉伊卡哇犀牛盾手機殼|吉伊|生活用品|常設|g|h|1|
+M0147|吉伊卡哇雨傘|吉伊|生活用品|常設|g|h|1|
+M0148|賽蓮車車|賽蓮|玩具|人魚島電影版|g|h|1|
+M0149|吉伊卡哇水桶包|吉伊|包袋／娃包|常設|g|h|1|
+M0152|英雄聯盟 亞運韓國國代小卡|其他作品|卡片|英雄聯盟|d|h|5|
+M0225|英雄聯盟 LCP 小卡|其他作品|卡片|英雄聯盟|d|h|1|
+M0166|魔物獵人 20 週年盲盒-火龍|其他作品|迷你公仔|魔物獵人|d|h|1|
+M0153|小八大夾蟹|小八|娃娃|常設|d|h|1|
+M0154|東京樂園 小八吊飾娃|小八|吊飾娃|東京樂園|d|h|1|
+M0155|東京樂園 幽靈吉伊吊飾娃|吉伊|吊飾娃|東京樂園|d|h|1|
+M0215|幽靈兔兔|烏薩奇|娃娃|東京樂園|d|h|1|煤爐
+M0158|秋天吃肉包-小八|小八|娃娃|秋天吃肉包|d|h|1|
+M0161|秋天吃肉包-吉伊|吉伊|娃娃|秋天吃肉包|g|h|1|
+M0167|賽蓮海灘包／果凍包|賽蓮|包袋／娃包|人魚島電影版|d|h|1|
+M0171|滑鼠墊|其他|生活用品|常設|d|o|1|
+M0172|小八奇美拉抱枕|小八|大娃／抱枕|奇美拉|d|o|1|預購
+M0240|奇美八|小八|娃娃|奇美拉|d|h|1|
+M0241|奇美兔|烏薩奇|娃娃|奇美拉|d|h|1|
+M0173|小八托特包|小八|包袋／娃包|常設|d|h|1|
+M0174|迷你游泳圈-賽蓮|賽蓮|其他|人魚島電影版|d|h|1|
+M0177|第1週特典 迷你公仔吊飾-小桃|小桃|迷你公仔|人魚島電影版|d|h|1|
+M0205|第1週特典 迷你公仔吊飾-小桃|小桃|迷你公仔|人魚島電影版|d|h|1|袋子破
+M0178|第1週特典 迷你公仔吊飾-古本屋|古本屋|迷你公仔|人魚島電影版|d|h|1|
+M0182|第1週特典 迷你公仔吊飾-栗子|栗子|迷你公仔|人魚島電影版|d|h|1|
+M0301|第1週特典 迷你公仔吊飾-獅薩|獅薩|迷你公仔|人魚島電影版|d|h|1|
+M0206|第1週特典 迷你公仔吊飾-小八|小八|迷你公仔|人魚島電影版|d|h|1|
+M0207|第1週特典 迷你公仔吊飾-烏薩奇|烏薩奇|迷你公仔|人魚島電影版|d|h|1|
+M0208|第1週特典 迷你公仔吊飾-海獺師傅|海獺師傅|迷你公仔|人魚島電影版|d|h|1|
+M0209|迷你公仔吊飾-吉伊|吉伊|迷你公仔|人魚島電影版|d|h|1|香港
+M0200|第11週特典 迷你公仔吊飾-吉伊小八|多角色|迷你公仔|人魚島電影版|d|h|1|辣咖哩
+M0210|第11週特典 迷你公仔吊飾-兔兔小桃|多角色|迷你公仔|人魚島電影版|d|h|1|
+M0184|第13週特典 原畫透卡|多角色|卡片|人魚島電影版|d|h|4|成套
+M0180|飯糰吉伊|吉伊|娃娃|常設|g|h|1|
+M0183|ANA S娃 小八|小八|S娃|ANA 聯名|d|h|1|
+M0213|ANA 小八|小八|吊飾娃|ANA 聯名|d|h|1|盲盒開出
+M0187|ANA 兔兔|烏薩奇|吊飾娃|ANA 聯名|c|h|1|官網
+M0188|ANA 吉伊|吉伊|吊飾娃|ANA 聯名|c|s|1|官網
+M0189|ANA 小八|小八|吊飾娃|ANA 聯名|c|s|1|官網
+M0190|ANA 吉伊|吉伊|吊飾娃|ANA 聯名|c|s|1|Kiiro
+M0191|ANA 小八|小八|吊飾娃|ANA 聯名|d|h|1|Kiiro
+M0192|ANA 吉伊|吉伊|吊飾娃|ANA 聯名|c|s|1|Lazy
+M0193|ANA 小八|小八|吊飾娃|ANA 聯名|c|s|1|Lazy
+M0196|ANA 吉伊|吉伊|吊飾娃|ANA 聯名|g|h|1|湊湊團
+M0197|ANA 小八|小八|吊飾娃|ANA 聯名|d|h|1|湊湊團
+M0194|手遊便當 吉伊|吉伊|娃娃|手遊便當|g|h|1|
+M0195|手遊便當 小八|小八|娃娃|手遊便當|d|h|1|
+M0202|手遊便當 吉伊|吉伊|娃娃|手遊便當|d|h|1|湊湊團
+M0203|手遊便當 小八|小八|娃娃|手遊便當|d|h|1|湊湊團
+M0186|星星小八|小八|娃娃|常設|d|h|1|
+M0204|麵包店員小八|小八|娃娃|常設|d|h|1|
+M0212|獅薩一番賞 D賞 郎拉麵包包|獅薩|包袋／娃包|獅薩一番賞|d|o|1|
+M0222|獅薩一番賞 D賞 郎拉麵包包|獅薩|包袋／娃包|獅薩一番賞|d|o|1|第二個
+M0216|獅薩一番賞 E賞 打工獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1|
+M0217|獅薩一番賞 E賞 購物獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1|
+M0218|獅薩一番賞 E賞 指揮交通獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1|
+M0223|獅薩一番賞 E賞 指揮交通獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|s|1|重複
+M0219|獅薩一番賞 E賞 考證照獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1|
+M0220|獅薩一番賞 E賞 薩塔邦餅獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1|
+M0221|獅薩一番賞 E賞 吃東西獅薩|獅薩|吊飾／鑰匙圈|獅薩一番賞|d|o|1|
+M0224|獅薩一番賞 加抽第 7 抽|獅薩|其他|獅薩一番賞|d|o|1|
+M0229|RUGOSA 豆豆眼扭蛋-吉伊|吉伊|迷你公仔|扭蛋豆豆眼|d|o|1|
+M0230|RUGOSA 豆豆眼扭蛋-小八|小八|迷你公仔|扭蛋豆豆眼|d|o|1|
+M0231|RUGOSA 豆豆眼扭蛋-獅薩|獅薩|迷你公仔|扭蛋豆豆眼|d|o|1|
+M0232|RUGOSA 豆豆眼扭蛋-栗子|栗子|迷你公仔|扭蛋豆豆眼|d|o|1|
+M0233|藝妓吉伊|吉伊|娃娃|藝妓|g|o|1|湊湊團
+M0243|藝妓小八|小八|娃娃|藝妓|d|o|1|Kiiro
+M0236|2025 聖誕小八|小八|娃娃|聖誕|d|h|1|
+M0237|2025 聖誕吉伊|吉伊|娃娃|聖誕|g|h|1|
+M0238|壽司師傅小八|小八|娃娃|常設|d|h|1|
+M0239|道奇隊小八|小八|娃娃|常設|d|h|1|
+M0270|道奇隊小八|小八|娃娃|常設|d|h|1|小八盲盒
+M0271|草莓小八|小八|娃娃|常設|d|h|1|小八盲盒
+M0244|坐姿小八|小八|娃娃|常設|d|h|1|
+M0245|豆豆眼 小八|小八|娃娃|香港豆豆眼|d|h|1|第 1 套
+M0247|豆豆眼 吉伊|吉伊|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂
+M0248|豆豆眼 烏薩奇|烏薩奇|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂
+M0249|豆豆眼 海獺師傅|海獺師傅|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂
+M0250|豆豆眼 獅薩|獅薩|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂
+M0251|豆豆眼 栗子|栗子|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂
+M0252|豆豆眼 小桃|小桃|娃娃|香港豆豆眼|d|s|1|第 1 套・已預訂
+M0253|豆豆眼 小八|小八|娃娃|香港豆豆眼|d|h|1|第 2 套
+M0254|豆豆眼 吉伊|吉伊|娃娃|香港豆豆眼|g|h|1|第 2 套
+M0255|豆豆眼 烏薩奇|烏薩奇|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂
+M0256|豆豆眼 海獺師傅|海獺師傅|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂
+M0257|豆豆眼 獅薩|獅薩|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂
+M0258|豆豆眼 栗子|栗子|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂
+M0259|豆豆眼 小桃|小桃|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂
+M0260|豆豆眼 古本屋|古本屋|娃娃|香港豆豆眼|d|s|1|第 2 套・已預訂
+M0262|豆豆眼 小八|小八|娃娃|香港豆豆眼|d|s|1|第 3 套
+M0263|豆豆眼 吉伊|吉伊|娃娃|香港豆豆眼|d|s|1|第 3 套
+M0264|豆豆眼 烏薩奇|烏薩奇|娃娃|香港豆豆眼|d|h|1|第 3 套
+M0265|豆豆眼 海獺師傅|海獺師傅|娃娃|香港豆豆眼|d|h|1|第 3 套
+M0266|豆豆眼 獅薩|獅薩|娃娃|香港豆豆眼|d|h|1|第 3 套
+M0267|豆豆眼 栗子|栗子|娃娃|香港豆豆眼|d|h|1|第 3 套
+M0268|豆豆眼 小桃|小桃|娃娃|香港豆豆眼|d|h|1|第 3 套
+M0269|豆豆眼 古本屋|古本屋|娃娃|香港豆豆眼|d|h|1|第 3 套
+M0261|無印娃包 4 個|其他|包袋／娃包|常設|d|h|4|
+M0272|搖頭扭蛋-小八|小八|迷你公仔|搖頭扭蛋|d|h|1|
+M0273|搖頭扭蛋-吉伊|吉伊|迷你公仔|搖頭扭蛋|g|h|1|
+M0274|搖頭扭蛋-賽蓮|賽蓮|迷你公仔|搖頭扭蛋|d|h|1|
+M0275|和服小八|小八|娃娃|和服|d|h|1|
+M0307|Clinic 仿藥袋收納袋|多角色|包袋／娃包|Chiikawa Clinic|d|o|1|
+M0308|Clinic 毛絨吊飾-吉伊|吉伊|吊飾娃|Chiikawa Clinic|d|o|1|
+M0309|Clinic 毛絨吊飾-小八|小八|吊飾娃|Chiikawa Clinic|d|o|1|
+M0310|Clinic 毛絨吊飾-烏薩奇|烏薩奇|吊飾娃|Chiikawa Clinic|d|o|1|
+M0311|Clinic 毛絨吊飾-海獺師傅|海獺師傅|吊飾娃|Chiikawa Clinic|d|o|1|
+M0312|拉麵小八吊飾娃|小八|吊飾娃|其他系列|d|h|1|
+M0313|護士那孩子吊飾娃|其他|吊飾娃|其他系列|d|o|1|
+M0317|RUGOSA 辣妹吉伊景品娃|吉伊|娃娃|辣妹景品|d|o|1|
+M0318|RUGOSA 辣妹小八景品娃|小八|娃娃|辣妹景品|d|o|1|`;
+
+// 照片：之後依 M 編號補上，例如 PHOTOS.M0001 = "data:image/jpeg;base64,..."
+let PHOTOS={},DB=null,AS=null,CUR=null;
+
+// 角色分類：名稱、顏色、圓點大字；小人魚併入賽蓮，其餘角色都歸「其他」
+const CH=[["吉伊","#fbe3ea","吉"],["小八","#bfdcff","八"],["烏薩奇","#ffe78a","兔"],["小桃","#ffd1b8","桃"],["栗子","#e3c7a6","栗"],["獅薩","#ffbf80","獅"],["古本屋","#b9e3dc","古本"],["海獺師傅","#d7d2c8","獺"],["賽蓮","#a9e6ef","蓮"],["其他","#e6e9ef","其他"]];
+const COL=Object.fromEntries(CH.map(c=>[c[0],c[1]])),INI=Object.fromEntries(CH.map(c=>[c[0],c[2]]));
+const grpOf=c=>c==="小人魚"?"賽蓮":COL[c]?c:"其他";
+const ST={h:"已擁有",o:"已訂未到",s:"待賣出"},OW={d:"蝶蝶",g:"關關",c:"共同"};
+const items=RAW.trim().split("\n").map(l=>{const[id,name,ch,kind,ser,own,st,q,note]=l.split("|");return{id,name,ch,g:grpOf(ch),kind,ser,own,st,q:+(q||1),note:note||""}});
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dot=g=>{const t=INI[g]||"其他";return`<span class="dot" style="background:${COL[g]||"#e6e9ef"}" aria-hidden="true">${t.length>1?`<small>${esc(t)}</small>`:esc(t)}</span>`};
+const DEF={ch:"",st:"all",own:"me",kind:"",ser:"",grp:"series",q:"",np:false};
+let S={...DEF};
+try{Object.assign(S,JSON.parse(localStorage.getItem("zukan")||"{}"))}catch(e){}
+if(S.ch&&!COL[S.ch])S.ch="";
+const save=()=>{try{localStorage.setItem("zukan",JSON.stringify(S))}catch(e){}};
+const ownOk=i=>S.own==="all"||(S.own==="me"?i.own!=="g":i.own==="g");
+const sum=a=>a.reduce((n,i)=>n+i.q,0);
+
+const fill=(el,label,vals)=>{el.innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join("")};
+const uniq=k=>[...new Set(items.map(i=>i[k]))].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
+fill($("kind"),"全部品類",uniq("kind"));
+fill($("ser"),"全部系列",uniq("ser"));
+
+function render(){
+  const base=items.filter(ownOk);
+  const T=$("tot");
+  T.innerHTML=[["",sum(base.filter(i=>i.st!=="s")),"收藏件數"],["",sum(base.filter(i=>i.st==="h")),"已擁有"],["o",sum(base.filter(i=>i.st==="o")),"已訂未到"],["s",sum(base.filter(i=>i.st==="s")),"待賣出"]].map(([c,n,l])=>`<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join("");
+  const counts={};base.forEach(i=>counts[i.g]=(counts[i.g]||0)+i.q);
+  $("chars").innerHTML=`<button class="ch" data-c="" aria-pressed="${!S.ch}"><span class="dot" style="background:var(--band)" aria-hidden="true">全</span><span class="n">全部角色</span><span class="c">${sum(base)}</span></button>`+CH.filter(([c])=>counts[c]).map(([c])=>`<button class="ch" data-c="${esc(c)}" aria-pressed="${S.ch===c}">${dot(c)}<span class="n">${esc(c)}</span><span class="c">${counts[c]}</span></button>`).join("");
+  const q=S.q.trim().toLowerCase();
+  const list=base.filter(i=>(!S.ch||i.g===S.ch)&&(S.st==="all"||i.st===S.st)&&(!S.kind||i.kind===S.kind)&&(!S.ser||i.ser===S.ser)&&(!q||(i.name+i.ser+i.id+i.ch+i.note).toLowerCase().includes(q))&&(!S.np||!PHOTOS[i.id]));
+  $("cnt").textContent=`顯示 ${list.length} 筆、共 ${sum(list)} 件`;
+  const card=i=>`<button class="card" data-id="${i.id}"><div class="ph">${PHOTOS[i.id]?`<img src="${esc(PHOTOS[i.id])}" alt="" loading="lazy">`:dot(i.g)}${i.q>1?`<span class="q">×${i.q}</span>`:""}${i.own!=="d"?`<span class="ow">${OW[i.own]}</span>`:""}</div><div class="meta"><span class="nm">${esc(i.name)}</span>${i.note?`<span class="nt">${esc(i.note)}</span>`:""}<span class="sm"><span>${i.id}</span><span class="pill p-${i.st}">${ST[i.st]}</span></span></div></button>`;
+  let html="";
+  if(!list.length)html=`<p class="empty">沒有符合的收藏，試試清除篩選。</p>`;
+  else if(S.grp==="none")html=`<div class="grid">${list.map(card).join("")}</div>`;
+  else{
+    const k=S.grp==="char"?"g":"ser",g=new Map();
+    list.forEach(i=>{if(!g.has(i[k]))g.set(i[k],[]);g.get(i[k]).push(i)});
+    const order=S.grp==="char"?CH.map(c=>c[0]):[...g.keys()].sort((a,b)=>sum(g.get(b))-sum(g.get(a)));
+    html=order.filter(x=>g.has(x)).map(x=>`<section class="sec"><h2>${esc(x)}<small>${sum(g.get(x))} 件</small></h2><div class="grid">${g.get(x).map(card).join("")}</div></section>`).join("");
+  }
+  $("album").innerHTML=html;
+  document.querySelectorAll("#st button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.st));
+  $("np").setAttribute("aria-pressed",!!S.np);$("own").value=S.own;$("kind").value=S.kind;$("ser").value=S.ser;$("grp").value=S.grp;if($("q").value!==S.q)$("q").value=S.q;
+  save();
+}
+
+function open(id){
+  const i=items.find(x=>x.id===id);if(!i)return;
+  $("dph").innerHTML=PHOTOS[i.id]?`<img src="${esc(PHOTOS[i.id])}" alt="" style="width:100%;height:100%;object-fit:contain">`:dot(i.g)+`<p>還沒有照片</p>`;
+  $("dt").textContent=i.name;
+  $("dd").innerHTML=[["編號",i.id],["角色",i.ch],["品類",i.kind],["系列",i.ser],["狀態",ST[i.st]],["歸屬",OW[i.own]],["數量",i.q+" 件"],...(i.note?[["備註",i.note]]:[])].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
+  CUR=i.id;$("up").hidden=!AS;$("fl").textContent=PHOTOS[i.id]?"換一張照片":"上傳照片";$("rm").hidden=!PHOTOS[i.id];$("um").textContent="";
+  if(!$("dlg").open)$("dlg").showModal();
+}
+
+$("chars").addEventListener("click",e=>{const b=e.target.closest(".ch");if(b){S.ch=b.dataset.c;render()}});
+$("st").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.st=b.dataset.v;render()}});
+["own","kind","ser","grp"].forEach(k=>$(k).addEventListener("change",e=>{S[k]=e.target.value;render()}));
+$("q").addEventListener("input",e=>{S.q=e.target.value;render()});
+$("rs").addEventListener("click",()=>{S={...DEF};render()});
+$("album").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)open(c.dataset.id)});
+$("dx").addEventListener("click",()=>$("dlg").close());
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
+$("np").addEventListener("click",()=>{S.np=!S.np;render()});
+$("dlg").addEventListener("close",()=>{CUR=null});
+
+async function shrink(file){
+  const bmp=await createImageBitmap(file);
+  const k=Math.min(1,1400/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("轉檔失敗")),"image/jpeg",.85));
+}
+$("fi").addEventListener("change",async e=>{
+  const f=e.target.files[0],id=CUR;e.target.value="";
+  if(!f||!id||!AS||!DB)return;
+  $("um").textContent="上傳中…";
+  try{
+    let blob;try{blob=await shrink(f)}catch(err){blob=f}
+    const old=PHOTOS[id];
+    const r=await AS.upload(blob);
+    await DB.doc("photos/"+id).set({asset:r.id,at:Date.now()});
+    PHOTOS[id]="/_blob/"+encodeURIComponent(r.id);
+    if(old){const oid=decodeURIComponent(old.slice(7));AS.delete(oid).catch(()=>{})}
+    render();if(CUR===id)open(id);$("um").textContent="已存好";
+  }catch(err){$("um").textContent="上傳失敗："+(err&&err.message||"請再試一次")}
+});
+$("rm").addEventListener("click",async()=>{
+  const id=CUR,old=PHOTOS[id];if(!id||!old||!DB)return;
+  $("um").textContent="移除中…";
+  try{
+    await DB.doc("photos/"+id).delete();
+    delete PHOTOS[id];AS&&AS.delete(decodeURIComponent(old.slice(7))).catch(()=>{});
+    render();open(id);$("um").textContent="已移除";
+  }catch(err){$("um").textContent="移除失敗，請再試一次"}
+});
+
+render();
+
+(async()=>{
+  const use=window.claude&&window.claude.use;
+  if(!use){try{const r=await fetch("photos.json",{cache:"no-cache"});if(r.ok){const L=await r.json();const P={};(L||[]).forEach(id=>{if(/^M\d{4}$/.test(id))P[id]="photos/"+id+".jpg"});PHOTOS=P;render();}}catch(e){}return;}
+  try{DB=await window.claude.use("db")}catch(e){DB=null}
+  if(!DB)return;
+  try{AS=await window.claude.use("assets")}catch(e){AS=null}
+  const t=setTimeout(()=>{$("cnt").textContent+="（照片暫時讀不到）"},10000);
+  DB.collection("photos").onSnapshot(snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(t);
+    const P={};
+    snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v.asset==="string"&&/^[\w.:@+~-]+$/.test(v.asset))P[d.id]="/_blob/"+encodeURIComponent(v.asset)});
+    PHOTOS=P;render();if(CUR)open(CUR);
+  },()=>clearTimeout(t));
+  if(CUR)open(CUR);
+})();
+}
+</script>
+</body>
+</html>
