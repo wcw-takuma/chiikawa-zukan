@@ -142,7 +142,7 @@ dialog::backdrop{background:rgb(10 20 40/.45)}
 #um{font-size:14px;color:var(--sub)}
 .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-size:22px;line-height:1}
 </style>
-<dialog id="dlg" aria-labelledby="dt"><div class="dph" id="dph"></div><button class="x" id="dx" aria-label="關閉">×</button><div class="dbody"><h3 id="dt"></h3><dl class="dl" id="dd"></dl><div class="up" id="up" hidden><label class="ub" for="fi" id="fl">上傳照片</label><input id="fi" type="file" accept="image/*" hidden><button class="ub2" id="rm" hidden>移除照片</button><span id="um" aria-live="polite"></span></div></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div class="dph" id="dph"></div><button class="x" id="dx" aria-label="關閉">×</button><div class="dbody"><h3 id="dt"></h3><dl class="dl" id="dd"></dl></div></dialog>
 
 <footer class="band"><div class="wrap">照片陸續補上中。不列出代購、送人、已賣出、已取消的項目，也不顯示任何金額。</div></footer>
 
@@ -567,7 +567,7 @@ function open(id){
   $("dph").innerHTML=PHOTOS[i.id]?`<img src="${esc(PHOTOS[i.id])}" alt="" style="width:100%;height:100%;object-fit:contain">`:dot(i.g)+`<p>還沒有照片</p>`;
   $("dt").textContent=i.name;
   $("dd").innerHTML=[["編號",i.id],["角色",i.ch],["品類",i.kind],["系列",i.ser],["狀態",ST[i.st]],["歸屬",OW[i.own]],["數量",i.q+" 件"],...(i.note?[["備註",i.note]]:[])].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
-  CUR=i.id;$("up").hidden=!AS;$("fl").textContent=PHOTOS[i.id]?"換一張照片":"上傳照片";$("rm").hidden=!PHOTOS[i.id];$("um").textContent="";
+  CUR=i.id;
   if(!$("dlg").open)$("dlg").showModal();
 }
 
@@ -584,53 +584,10 @@ $("ft").addEventListener("click",()=>{const o=$("more").classList.toggle("open")
 $("who").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.own=b.dataset.v;render()}});
 $("dlg").addEventListener("close",()=>{CUR=null});
 
-async function shrink(file){
-  const bmp=await createImageBitmap(file);
-  const k=Math.min(1,1400/Math.max(bmp.width,bmp.height));
-  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
-  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-  return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("轉檔失敗")),"image/jpeg",.85));
-}
-$("fi").addEventListener("change",async e=>{
-  const f=e.target.files[0],id=CUR;e.target.value="";
-  if(!f||!id||!AS||!DB)return;
-  $("um").textContent="上傳中…";
-  try{
-    let blob;try{blob=await shrink(f)}catch(err){blob=f}
-    const old=PHOTOS[id];
-    const r=await AS.upload(blob);
-    await DB.doc("photos/"+id).set({asset:r.id,at:Date.now()});
-    PHOTOS[id]="/_blob/"+encodeURIComponent(r.id);
-    if(old){const oid=decodeURIComponent(old.slice(7));AS.delete(oid).catch(()=>{})}
-    render();if(CUR===id)open(id);$("um").textContent="已存好";
-  }catch(err){$("um").textContent="上傳失敗："+(err&&err.message||"請再試一次")}
-});
-$("rm").addEventListener("click",async()=>{
-  const id=CUR,old=PHOTOS[id];if(!id||!old||!DB)return;
-  $("um").textContent="移除中…";
-  try{
-    await DB.doc("photos/"+id).delete();
-    delete PHOTOS[id];AS&&AS.delete(decodeURIComponent(old.slice(7))).catch(()=>{});
-    render();open(id);$("um").textContent="已移除";
-  }catch(err){$("um").textContent="移除失敗，請再試一次"}
-});
-
 render();
 
 (async()=>{
-  const use=window.claude&&window.claude.use;
-  if(!use){try{const r=await fetch("photos.json",{cache:"no-cache"});if(r.ok){const L=await r.json();const P={};(L||[]).forEach(id=>{if(/^M\d{4}$/.test(id))P[id]="photos/"+id+".jpg"});PHOTOS=P;render();}}catch(e){}return;}
-  try{DB=await window.claude.use("db")}catch(e){DB=null}
-  if(!DB)return;
-  try{AS=await window.claude.use("assets")}catch(e){AS=null}
-  const t=setTimeout(()=>{$("cnt").textContent+="（照片暫時讀不到）"},10000);
-  DB.collection("photos").onSnapshot(snap=>{
-    if(!snap.metadata.fromCache)clearTimeout(t);
-    const P={};
-    snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v.asset==="string"&&/^[\w.:@+~-]+$/.test(v.asset))P[d.id]="/_blob/"+encodeURIComponent(v.asset)});
-    PHOTOS=P;render();if(CUR)open(CUR);
-  },()=>clearTimeout(t));
-  if(CUR)open(CUR);
+  try{const r=await fetch("photos.json",{cache:"no-cache"});if(r.ok){const L=await r.json();const P={};(L||[]).forEach(id=>{if(/^M\d{4}$/.test(id))P[id]="photos/"+id+".jpg"});PHOTOS=P;render();}}catch(e){}
 })();
 }
 </script>
