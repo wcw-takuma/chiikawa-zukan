@@ -131,6 +131,14 @@ dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100vw - 32px))
 dialog::backdrop{background:rgb(10 20 40/.45)}
 .dph{aspect-ratio:4/3;display:grid;place-items:center;background:var(--soft);position:relative}
 .dph .dot{width:96px;height:96px;font-size:40px}
+.dph>img{width:100%;height:100%;object-fit:contain}
+.gv{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgb(255 255 255/.85);font-size:26px;line-height:1;cursor:pointer;color:#1d2a44}
+.gp{left:8px}.gn{right:8px}
+.gt{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:6px;justify-content:center}
+.gt button{width:44px;height:44px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#fff;cursor:pointer;opacity:.7}
+.gt button.on{border-color:#1d2a44;opacity:1}
+.gt img{width:100%;height:100%;object-fit:cover;display:block}
+.pc{position:absolute;right:6px;bottom:6px;font-size:11px;background:rgb(29 42 68/.75);color:#fff;border-radius:999px;padding:0 7px}
 .dph p{position:absolute;bottom:10px;margin:0;font-size:13px;color:var(--sub)}
 .dbody{padding:18px 20px 20px}
 .dbody h3{font-size:24px;line-height:1.2;margin:0 0 12px}
@@ -510,7 +518,17 @@ M0317|RUGOSA 辣妹吉伊景品娃|吉伊|娃娃|辣妹景品|d|o|1|
 M0318|RUGOSA 辣妹小八景品娃|小八|娃娃|辣妹景品|d|o|1|`;
 
 // 照片：之後依 M 編號補上，例如 PHOTOS.M0001 = "data:image/jpeg;base64,..."
-let PHOTOS={},DB=null,AS=null,CUR=null;
+let PHOTOS={},DB=null,AS=null,CUR=null,GAL=[],GI=0;
+function showG(i){
+  const d=$("dph");
+  if(!GAL.length){d.innerHTML=dot(i.g)+`<p>還沒有照片</p>`;return}
+  d.innerHTML=`<img src="${esc(GAL[GI])}" alt="">`+(GAL.length>1?`<button class="gv gp" aria-label="上一張">‹</button><button class="gv gn" aria-label="下一張">›</button><div class="gt">${GAL.map((u,k)=>`<button class="${k===GI?"on":""}" data-k="${k}" aria-label="第 ${k+1} 張"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:"");
+  const go=k=>{GI=(k+GAL.length)%GAL.length;showG(i)};
+  d.querySelector(".gp")&&(d.querySelector(".gp").onclick=e=>{e.stopPropagation();go(GI-1)});
+  d.querySelector(".gn")&&(d.querySelector(".gn").onclick=e=>{e.stopPropagation();go(GI+1)});
+  d.querySelectorAll(".gt button").forEach(b=>b.onclick=e=>{e.stopPropagation();go(+b.dataset.k)});
+  let x0=null;d.ontouchstart=e=>{x0=e.touches[0].clientX};d.ontouchend=e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40&&GAL.length>1)go(GI+(dx<0?1:-1))};
+}
 
 // 角色分類：名稱、顏色、圓點大字；小人魚併入賽蓮，其餘角色都歸「其他」
 const CH=[["吉伊","#fbe3ea","吉"],["小八","#bfdcff","八"],["烏薩奇","#ffe78a","兔"],["小桃","#ffd1b8","桃"],["栗子","#e3c7a6","栗"],["獅薩","#ffbf80","獅"],["古本屋","#b9e3dc","古本"],["海獺師傅","#d7d2c8","獺"],["賽蓮","#a9e6ef","蓮"],["其他","#e6e9ef","其他"]];
@@ -544,7 +562,7 @@ function render(){
   const q=S.q.trim().toLowerCase();
   const list=base.filter(i=>(!S.ch||i.g===S.ch)&&(S.st==="all"||i.st===S.st)&&(!S.kind||i.kind===S.kind)&&(!S.ser||i.ser===S.ser)&&(!q||(i.name+i.ser+i.id+i.ch+i.note).toLowerCase().includes(q))&&(!S.np||!PHOTOS[i.id]));
   $("cnt").textContent=`顯示 ${list.length} 筆、共 ${sum(list)} 件`;
-  const card=i=>`<button class="card" data-id="${i.id}"><div class="ph" style="--c:${COL[i.g]||"#e6e9ef"}">${PHOTOS[i.id]?`<img src="${esc(PHOTOS[i.id])}" alt="" loading="lazy">`:dot(i.g)}${i.q>1?`<span class="q">×${i.q}</span>`:""}${i.own!=="d"?`<span class="ow ow-${i.own}">${OW[i.own]}</span>`:""}</div><div class="meta"><span class="nm">${esc(i.name)}</span>${i.note?`<span class="nt">${esc(i.note)}</span>`:""}<span class="sm"><span>${i.id}</span><span class="pill p-${i.st}">${ST[i.st]}</span></span></div></button>`;
+  const card=i=>`<button class="card" data-id="${i.id}"><div class="ph" style="--c:${COL[i.g]||"#e6e9ef"}">${PHOTOS[i.id]?`<img src="${esc(PHOTOS[i.id][0])}" alt="" loading="lazy">`:dot(i.g)}${PHOTOS[i.id]&&PHOTOS[i.id].length>1?`<span class="pc">${PHOTOS[i.id].length} 張</span>`:""}${i.q>1?`<span class="q">×${i.q}</span>`:""}${i.own!=="d"?`<span class="ow ow-${i.own}">${OW[i.own]}</span>`:""}</div><div class="meta"><span class="nm">${esc(i.name)}</span>${i.note?`<span class="nt">${esc(i.note)}</span>`:""}<span class="sm"><span>${i.id}</span><span class="pill p-${i.st}">${ST[i.st]}</span></span></div></button>`;
   let html="";
   if(!list.length)html=`<p class="empty">沒有符合的收藏，試試清除篩選。</p>`;
   else if(S.grp==="none")html=`<div class="grid">${list.map(card).join("")}</div>`;
@@ -564,7 +582,7 @@ function render(){
 
 function open(id){
   const i=items.find(x=>x.id===id);if(!i)return;
-  $("dph").innerHTML=PHOTOS[i.id]?`<img src="${esc(PHOTOS[i.id])}" alt="" style="width:100%;height:100%;object-fit:contain">`:dot(i.g)+`<p>還沒有照片</p>`;
+  GAL=PHOTOS[i.id]||[];GI=0;showG(i);
   $("dt").textContent=i.name;
   $("dd").innerHTML=[["編號",i.id],["角色",i.ch],["品類",i.kind],["系列",i.ser],["狀態",ST[i.st]],["歸屬",OW[i.own]],["數量",i.q+" 件"],...(i.note?[["備註",i.note]]:[])].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
   CUR=i.id;
@@ -587,7 +605,10 @@ $("dlg").addEventListener("close",()=>{CUR=null});
 render();
 
 (async()=>{
-  try{const r=await fetch("photos.json",{cache:"no-cache"});if(r.ok){const L=await r.json();const P={};(L||[]).forEach(id=>{if(/^M\d{4}$/.test(id))P[id]="photos/"+id+".jpg"});PHOTOS=P;render();}}catch(e){}
+  try{const r=await fetch("photos.json",{cache:"no-cache"});if(r.ok){const L=await r.json();const P={};
+    if(Array.isArray(L))L.forEach(id=>{if(/^M\d{4}$/.test(id))P[id]=["photos/"+id+".jpg"]});
+    else Object.entries(L||{}).forEach(([id,fs])=>{if(/^M\d{4}$/.test(id)&&Array.isArray(fs))P[id]=fs.filter(f=>/^[\w.-]+$/.test(f)).map(f=>"photos/"+f)});
+    PHOTOS=P;render();}}catch(e){}
 })();
 }
 </script>
