@@ -82,7 +82,7 @@ button,select,input{font:inherit;color:inherit}
 <div class="band bar">
   <div class="wrap">
     <div class="ctl">
-      <input id="q" type="search" placeholder="搜尋名稱、系列或 M 編號" aria-label="搜尋">
+      <input id="q" type="search" placeholder="搜尋名稱、系列或編號" aria-label="搜尋">
       <button class="tg ft" id="ft" aria-expanded="false" aria-controls="more">篩選</button>
     </div>
     <div class="seg st" id="st" role="group" aria-label="狀態">
@@ -564,7 +564,7 @@ function render(){
   const q=S.q.trim().toLowerCase();
   const list=base.filter(i=>(!S.ch||i.g===S.ch)&&(S.st==="all"||i.st===S.st)&&(!S.kind||i.kind===S.kind)&&(!S.ser||i.ser===S.ser)&&(!q||(i.name+i.ser+i.id+i.k+i.ch+i.note).toLowerCase().includes(q))&&(!S.np||!PHOTOS[i.id]));
   $("cnt").textContent=`顯示 ${list.length} 筆、共 ${sum(list)} 件`;
-  const card=i=>`<button class="card" data-id="${i.id}"><div class="ph" style="--c:${COL[i.g]||"#e6e9ef"}">${PHOTOS[i.id]?`<img src="${esc(PHOTOS[i.id][0])}" alt="" loading="lazy">`:dot(i.g)}${PHOTOS[i.id]&&PHOTOS[i.id].length>1?`<span class="pc">${PHOTOS[i.id].length} 張</span>`:""}${i.q>1?`<span class="q">×${i.q}</span>`:""}${i.own!=="d"?`<span class="ow ow-${i.own}">${OW[i.own]}</span>`:""}</div><div class="meta"><span class="nm">${esc(i.name)}</span>${i.note?`<span class="nt">${esc(i.note)}</span>`:""}<span class="sm"><span>${i.id}</span><span class="pill p-${i.st}">${ST[i.st]}</span></span></div></button>`;
+  const card=i=>`<button class="card" data-id="${i.id}"><div class="ph" style="--c:${COL[i.g]||"#e6e9ef"}">${PHOTOS[i.id]?`<img src="${esc(PHOTOS[i.id][0])}" alt="" loading="lazy">`:dot(i.g)}${PHOTOS[i.id]&&PHOTOS[i.id].length>1?`<span class="pc">${PHOTOS[i.id].length} 張</span>`:""}${i.q>1?`<span class="q">×${i.q}</span>`:""}${i.own!=="d"?`<span class="ow ow-${i.own}">${OW[i.own]}</span>`:""}</div><div class="meta"><span class="nm">${esc(i.name)}</span>${i.note?`<span class="nt">${esc(i.note)}</span>`:""}<span class="sm"><span>${i.k||i.id}</span><span class="pill p-${i.st}">${ST[i.st]}</span></span></div></button>`;
   let html="";
   if(!list.length)html=`<p class="empty">沒有符合的收藏，試試清除篩選。</p>`;
   else if(S.grp==="none")html=`<div class="grid">${list.map(card).join("")}</div>`;
@@ -586,7 +586,7 @@ function open(id){
   const i=items.find(x=>x.id===id);if(!i)return;
   GAL=PHOTOS[i.id]||[];GI=0;showG(i);
   $("dt").textContent=i.name;
-  $("dd").innerHTML=[["編號",i.id],["款式",i.k],["角色",i.ch],["品類",i.kind],["系列",i.ser],["狀態",ST[i.st]],["歸屬",OW[i.own]],["數量",i.q+" 件"],...(i.note?[["備註",i.note]]:[])].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
+  $("dd").innerHTML=[["款式編號",i.k||"—"],["明細編號",i.id],["角色",i.ch],["品類",i.kind],["系列",i.ser],["狀態",ST[i.st]],["歸屬",OW[i.own]],["數量",i.q+" 件"],...(i.note?[["備註",i.note]]:[])].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
   CUR=i.id;
   if(!$("dlg").open)$("dlg").showModal();
 }
