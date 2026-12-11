@@ -36,7 +36,7 @@ h1,h2,h3{font-family:var(--font-family-title);font-weight:400;color:var(--color-
 .view{margin-top:14px}
 .who{margin-top:12px;width:100%;max-width:440px;display:flex}
 .who .segmented-item{flex:1}
-.chars{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 16px;scroll-snap-type:x proximity;scrollbar-width:none}
+.chars{display:flex;gap:8px;overflow-x:auto;padding:14px 8px 16px;margin-inline:-8px;scroll-padding-inline:8px;scroll-snap-type:x proximity;scrollbar-width:none}
 .chars::-webkit-scrollbar{display:none}
 .ch{flex:none;scroll-snap-align:start;width:72px;--card-padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .ch .n{font-size:12px;line-height:1.2;color:var(--color-text-strong)}
@@ -101,7 +101,7 @@ footer{font-size:14px;margin-top:40px}
   .head{align-items:center}
   .head h1{font-size:40px}
   .who{max-width:420px}
-  .chars{padding:16px 2px 22px;gap:10px}
+  .chars{padding:16px 8px 22px;gap:10px}
   .ch{width:86px;--card-padding:10px 4px 8px}
   .ch .dot{width:44px;height:44px;font-size:20px}
   .ch .n,.ch .c{font-size:13px}
