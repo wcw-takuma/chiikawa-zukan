@@ -40,7 +40,7 @@ h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance;color:var(--color-text-stron
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 12px}
 .sec-h h2{font-size:24px}
 .stack{display:grid;gap:12px}
-.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:12px;padding:10px 12px 14px;margin:0 -12px;scrollbar-width:none}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:12px;padding:10px 12px 14px;margin:0 -12px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
 .days .card{flex:none;width:7.5rem;scroll-snap-align:start;--card-padding:8px 12px;text-align:left;gap:2px}
 .days b{font-size:15px}.days span{font-size:12px}
@@ -273,7 +273,7 @@ function renderDays(){
 }
 $('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;ls.set('jp27-day',cur);renderDays();});
 renderDays();
-const act=$('#days button[aria-pressed=true]');if(act)act.scrollIntoView({block:'nearest',inline:'center'});
+const act=$('#days button[aria-pressed=true]');if(act)act.scrollIntoView({block:'nearest',inline:'nearest'});
 
 /* chiikawa & booking */
 const TAG={todo:'badge-danger',done:'badge-success',free:''};
