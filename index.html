@@ -10,254 +10,163 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>@layer theme, base, defaults, components, utilities;</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@master/ui@2.4.0/dist/base.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@master/ui@2.4.0/dist/standalone.css">
 <style>
-/* VOICE everyday hobby, soft and tidy
-   IDEA a collector's sticker album: every piece has its own slot, grouped by series, characters as tabs
-   PICTURE the character tab band with live counts, then the album of cards itself
-   COLOUR sky blue band (小八) on white, ink navy, pink accent for 待賣出, amber for 已訂未到
-   TYPE Huninn (rounded TC) for titles + Noto Sans TC
-   LAYOUT title and totals across the top, character band full width, filters, album grid; phone stacks the same */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151f);--ink:light-dark(#1d2a44,#e8eefa);--sub:light-dark(#5a6680,#a3afc6);--band:light-dark(#d6ebff,#1b2a44);--card:light-dark(#ffffff,#172033);--line:light-dark(#dfe6f0,#2a3650);--soft:light-dark(#f3f7fc,#141c2b);--blue:light-dark(#2f6fd6,#7fb0ff);--pink:light-dark(#d6457a,#ff8fb6);--amber:light-dark(#a86a00,#ffc65c);--green:light-dark(#2e8a57,#6fd49a)}
+/* Master UI（Moonstone）負責所有元件的外觀；這裡只放版面、字型與角色顏色 */
+:root{color-scheme:light dark;--font-family-sans:"Noto Sans TC",system-ui,sans-serif;--font-family-title:Huninn,"Noto Sans TC",sans-serif;--band:light-dark(#dcecff,#16233a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.disp{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;letter-spacing:-.01em}
-.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+*{min-width:0}
+body{margin:0;background:var(--color-surface-base);color:var(--color-text-body);font:16px/1.55 var(--font-family-sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-family-title);font-weight:400;color:var(--color-text-strong)}
+.band{padding-block:clamp(18px,3vw,36px);padding-inline:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.muted{color:var(--color-text-muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
+/* 頁首 */
 .top{background:var(--band);padding-bottom:0}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
-.head h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;text-wrap:balance}
-.head p{margin:6px 0 0;color:var(--sub);font-size:15px}
-.tot{display:flex;flex-wrap:wrap;gap:10px 28px}
-.tot div{display:flex;flex-direction:column}
-.tot b{font-family:Huninn,sans-serif;font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1}
-.tot span{font-size:14px;color:var(--sub)}
-.tot .o b{color:var(--amber)}.tot .s b{color:var(--pink)}
-.chars{display:flex;gap:10px;overflow-x:auto;padding:22px 0 18px;scroll-snap-type:x proximity}
-.ch{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;width:86px;padding:10px 4px 8px;border:2px solid transparent;border-radius:18px;background:color-mix(in srgb,var(--card) 70%,transparent);cursor:pointer}
-.ch:hover{background:var(--card)}
-.ch[aria-pressed=true]{border-color:var(--ink);background:var(--card)}
-.dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:Huninn,sans-serif;font-size:20px;color:#1d2a44;box-shadow:inset 0 -5px 0 rgb(0 0 0/.08)}
-.ch .n{font-size:14px;line-height:1.2;text-align:center}
-.ch .c{font-size:13px;color:var(--sub)}
-</style>
-<header class="band top">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <h1 id="ttl">蝶蝶與關關的吉伊卡哇圖鑑</h1>
-        <p>資料取自吉帳本「物品明細」，2026/12/5 整理；不顯示任何金額</p>
-      </div>
-      <div class="tot" id="tot"></div>
-    </div>
-    <div class="seg view" id="view" role="group" aria-label="收藏中或曾經有的"><button data-v="now" aria-pressed="true">收藏中</button><button data-v="past" aria-pressed="false">曾經有的</button></div>
-    <div class="seg who" id="who" role="group" aria-label="誰的收藏">
-      <button data-v="all" aria-pressed="true">全部</button><button data-v="me" aria-pressed="false">蝶蝶</button><button data-v="g" aria-pressed="false">關關</button><button data-v="c" aria-pressed="false">共同</button>
-    </div>
-    <div class="chars" id="chars" role="group" aria-label="依角色篩選"></div>
-  </div>
-</header>
-
-<style>
-.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:12px}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
-.seg button{border:0;background:none;padding:0 14px;min-height:40px;cursor:pointer;font-size:15px;white-space:nowrap}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.ctl select,.ctl input{min-height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;font-size:16px}
-.ctl input{flex:1 1 180px}
-.tg{min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;cursor:pointer;white-space:nowrap}
-.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.rs{border:0;background:none;color:var(--blue);cursor:pointer;min-height:40px;padding:0 6px}
-.cnt{font-size:14px;color:var(--sub);margin-top:8px}
-
-</style>
-<div class="band bar">
-  <div class="wrap">
-    <div class="ctl">
-      <input id="q" type="search" placeholder="搜尋名稱、系列或編號" aria-label="搜尋">
-      <button class="tg ft" id="ft" aria-expanded="false" aria-controls="more">篩選</button>
-    </div>
-    <div class="seg st" id="st" role="group" aria-label="狀態">
-
-    </div>
-    <div class="more" id="more">
-      <select id="kind" aria-label="品類"></select>
-      <select id="ser" aria-label="系列"></select>
-      <select id="grp" aria-label="分組方式"><option value="series">依系列分組</option><option value="char">依角色分組</option><option value="none">不分組</option></select>
-      <button class="tg" id="np" aria-pressed="false">只看缺照片</button>
-      <button class="rs" id="rs">清除篩選</button>
-    </div>
-    <div class="cnt" id="cnt" aria-live="polite"></div>
-  </div>
-</div>
-
-<style>
-.album{padding-top:8px}
-.sec{margin-top:26px}
-.sec h2{font-size:24px;margin:0 0 12px;display:flex;align-items:baseline;gap:10px}
-.sec h2 small{font-family:"Noto Sans TC",sans-serif;font-size:14px;color:var(--sub)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
-.card{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0;overflow:hidden;cursor:pointer;transition:transform .15s}
-.card:hover{transform:translateY(-2px)}
-.ph{aspect-ratio:1;position:relative;display:grid;place-items:center;background:var(--soft)}
-.ph img{width:100%;height:100%;object-fit:cover}
-.ph .dot{width:64px;height:64px;font-size:28px}
-.dot small{font-size:.72em;letter-spacing:-.04em}
-.ph .q{position:absolute;right:8px;top:8px;background:var(--ink);color:var(--bg);font-size:13px;border-radius:999px;padding:1px 8px}
-.ph .ow{position:absolute;left:8px;top:8px;font-size:13px;border-radius:999px;padding:1px 8px;background:var(--card);border:1px solid var(--line)}
-.meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
-.nm{font-size:15px;line-height:1.35;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.nt{font-size:13px;color:var(--sub);line-height:1.3}
-.sm{font-size:13px;color:var(--sub);display:flex;justify-content:space-between;gap:6px;margin-top:auto}
-.pill{font-size:13px;border-radius:999px;padding:0 8px;white-space:nowrap}
-.p-h{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
-.p-o{color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,transparent)}
-.p-x,.p-g{color:#6b7280;background:#eceef1}
-.p-p{color:var(--pink);background:color-mix(in srgb,var(--pink) 14%,transparent)}
-.empty{padding:48px 0;text-align:center;color:var(--sub)}
-footer{color:var(--sub);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
-</style>
-<main class="band album"><div class="wrap" id="album"></div></main>
-
-<style>
-dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.25)}
-dialog::backdrop{background:rgb(10 20 40/.45)}
-.dph{aspect-ratio:4/3;display:grid;place-items:center;background:var(--soft);position:relative}
-.dph .dot{width:96px;height:96px;font-size:40px}
-.dph>img{width:100%;height:100%;object-fit:contain}
-.gv{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgb(255 255 255/.85);font-size:26px;line-height:1;cursor:pointer;color:#1d2a44}
-.gp{left:8px}.gn{right:8px}
-.gt{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:6px;justify-content:center}
-.gt button{width:44px;height:44px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#fff;cursor:pointer;opacity:.7}
-.gt button.on{border-color:#1d2a44;opacity:1}
-.gt img{width:100%;height:100%;object-fit:cover;display:block}
-.pc{position:absolute;right:6px;bottom:6px;font-size:11px;background:rgb(29 42 68/.75);color:#fff;border-radius:999px;padding:0 7px}
-.dph p{position:absolute;bottom:10px;margin:0;font-size:13px;color:var(--sub)}
-.dbody{padding:18px 20px 20px}
-.dbody h3{font-size:24px;line-height:1.2;margin:0 0 12px}
-.dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:15px}
-.dl dt{color:var(--sub)}.dl dd{margin:0}
-.up{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
-.ub{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--bg);cursor:pointer}
-.ub2{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer}
-#um{font-size:14px;color:var(--sub)}
-.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-size:22px;line-height:1}
-</style>
-<dialog id="dlg" aria-labelledby="dt"><div class="dph" id="dph"></div><button class="x" id="dx" aria-label="關閉">×</button><div class="dbody"><h3 id="dt"></h3><dl class="dl" id="dd"></dl></div></dialog>
-
-<footer class="band"><div class="wrap">照片陸續補上中。不列出代購、送人、已賣出、已取消的項目，也不顯示任何金額。</div></footer>
-
-<style>
-/* 12/5 排版調整 */
-.top{padding-top:clamp(18px,3vw,36px)}
-.head h1{font-size:clamp(26px,4.4vw,44px)}
-.head p{font-size:13px}
-.tot{gap:8px;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
-@media(min-width:900px){.tot{width:auto;display:flex;gap:28px}}
-.tot div{background:color-mix(in srgb,var(--card) 65%,transparent);border-radius:14px;padding:8px 10px}
-@media(min-width:900px){.tot div{background:none;padding:0}}
-.tot b{font-size:clamp(22px,3.4vw,38px)}
-.tot span{font-size:12px}
-.who{margin:18px 0 0;width:100%;max-width:440px;background:color-mix(in srgb,var(--card) 70%,transparent);border:0;padding:4px;gap:4px}
-.who button{flex:1;min-height:42px;padding:0 8px;font-size:16px;font-weight:700;border-radius:999px;color:var(--sub)}
-.who button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgb(20 40 80/.15)}
-.chars{padding:14px 0 16px;gap:8px;scrollbar-width:none}
+.head h1{font-size:clamp(26px,4.4vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{margin:6px 0 0;font-size:13px}
+.tot{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.tot .stat{--stat-size:clamp(1.375rem,3.4vw,2.25rem)}
+@media(min-width:900px){.tot{display:flex;gap:28px;width:auto}}
+.view{margin-top:14px}
+.who{margin-top:12px;width:100%;max-width:440px;display:flex}
+.who .segmented-item{flex:1}
+.chars{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 16px;scroll-snap-type:x proximity;scrollbar-width:none}
 .chars::-webkit-scrollbar{display:none}
-.ch{width:70px;padding:8px 2px 6px;gap:4px;border-radius:16px}
-.ch .dot{width:38px;height:38px;font-size:17px}
-.ch .n{font-size:12px}.ch .c{font-size:12px}
-.bar{padding-block:10px}
-.ctl{display:flex;gap:8px;flex-wrap:nowrap}
-.ctl input{flex:1}
+.ch{flex:none;scroll-snap-align:start;width:72px;--card-padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.ch .n{font-size:12px;line-height:1.2;color:var(--color-text-strong)}
+.ch .c{font-size:12px}
+.dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-family-title);font-size:17px;color:#1d2a44;flex:none}
+.dot small{font-size:.72em;letter-spacing:-.04em}
+
+/* 篩選列 */
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--color-surface-base) 92%,transparent);backdrop-filter:blur(8px);padding-block:10px}
+.ctl{display:flex;gap:8px;align-items:center}
+.ctl .input{flex:1}
 .ft{flex:none}
-.ft[aria-expanded=true]{background:var(--ink);color:var(--bg)}
-.st{margin-top:8px;width:100%}
-.st button{flex:1;min-height:36px;font-size:14px}
+.st{margin-top:8px;width:100%;display:flex}
+.st .segmented-item{flex:1}
 .more{display:none;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
 .more.open{display:flex}
-.more select{min-height:38px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 8px;font-size:15px;flex:1 1 30%}
+.more .select{flex:1 1 30%}
 .cnt{font-size:13px;margin-top:6px}
-.rs{border:0;background:none;color:var(--blue);cursor:pointer;min-height:38px;padding:0 6px;font-size:15px}
-@media(min-width:900px){.st button{padding:0 16px}}
 @media(min-width:900px){
   .bar .wrap{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:8px 12px;align-items:center}
-  .ft{display:none}.more{display:flex;grid-column:1/-1;margin:0}.st{margin:0;width:auto}.more select{flex:0 1 auto}
+  .ft{display:none}.more{display:flex;grid-column:1/-1;margin:0}.st{margin:0;width:auto}.more .select{flex:0 1 auto}
   .cnt{grid-column:1/-1;margin:0}
 }
-.album{padding-top:0}
+
+/* 收藏卡片 */
 .sec{margin-top:22px}
-.sec h2{font-size:20px;margin:0 0 10px}
-.sec h2 small{font-size:12px;background:var(--soft);border-radius:999px;padding:1px 8px}
-.grid{grid-template-columns:repeat(3,1fr);gap:10px}
+.sec h2{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media(min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}}
-.card{border-radius:14px;box-shadow:0 1px 3px rgb(20 40 80/.06)}
-.ph{background:color-mix(in srgb,var(--c) 30%,var(--card))}
-.ph .dot{width:clamp(40px,12vw,58px);height:clamp(40px,12vw,58px);font-size:clamp(18px,5vw,26px);background:var(--c)!important}
-.ph .q{font-size:11px;padding:0 6px;right:6px;top:6px}
-.ph .ow{font-size:11px;padding:0 7px;left:6px;top:6px;border:0;color:#fff}
-.ow-g{background:#e0679a}.ow-c{background:#8a6fd1}
-.meta{padding:7px 8px 8px;gap:3px}
-.nm{font-size:13px;line-height:1.3}
-.nt{font-size:11px}
-.sm{font-size:11px;align-items:center}
-.pill{font-size:11px;padding:0 6px}
-@media(min-width:600px){.meta{padding:10px 12px 12px}.nm{font-size:15px}.nt,.sm,.pill{font-size:12px}}
-</style>
-<style>
+.item{--card-padding:4px;--card-media-ratio:1 / 1;text-align:left;gap:0;height:100%}
+.ph{position:relative;width:100%;height:100%;border-radius:inherit;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 30%,var(--color-surface-raised));overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .dot{width:clamp(40px,12vw,58px);height:clamp(40px,12vw,58px);font-size:clamp(18px,5vw,26px)}
+.tl,.tr,.br{position:absolute}
+.tl{left:6px;top:6px}.tr{right:6px;top:6px}.br{right:6px;bottom:6px}
+.meta{padding:7px 6px 6px;display:flex;flex-direction:column;gap:3px;flex:1}
+.nm{font-size:13px;line-height:1.3;font-weight:500;color:var(--color-text-strong);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt{font-size:11px;line-height:1.3}
+.sm{font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto}
+@media(min-width:600px){.meta{padding:10px 10px 8px}.nm{font-size:15px}.nt,.sm{font-size:12px}}
+.album{padding-top:0}
+footer{font-size:14px;margin-top:40px}
+
+/* 詳細資料視窗 */
+.dlg{--dialog-width:32.5rem;overflow:hidden}
+.dph{margin:calc(var(--dialog-padding,1.5rem) * -1) calc(var(--dialog-padding,1.5rem) * -1) 0;aspect-ratio:4/3;display:grid;place-items:center;background:var(--color-surface-inset);position:relative}
+.dph .dot{width:96px;height:96px;font-size:40px}
+.dph>img{width:100%;height:100%;object-fit:contain}
+.dph>p{position:absolute;bottom:10px;margin:0;font-size:13px}
+.gv{position:absolute;top:50%;transform:translateY(-50%)}
+.gp{left:8px}.gn{right:8px}
+.gt{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:6px;justify-content:center}
+.gt .card{width:44px;height:44px;--card-padding:0;--card-media-inset:0;overflow:hidden}
+.gt img{width:100%;height:100%;object-fit:cover}
+
 /* 電腦版：左側篩選欄＋右側收藏 */
 @media(min-width:1024px){
   body{display:grid;grid-template-columns:minmax(360px,1fr) minmax(0,1580px) minmax(0,1fr)}
-  header.top,footer{display:grid;grid-template-columns:subgrid}
+  header.top,footer{grid-column:1/-1;display:grid;grid-template-columns:subgrid;padding-left:0;padding-right:0}
   header.top>.wrap,footer>.wrap{grid-column:2;padding-left:36px;padding-right:40px}
-  header.top,footer{grid-column:1/-1}
-    header .wrap,footer .wrap,.album .wrap{max-width:none;margin:0}
-  header.top,footer{padding-left:0;padding-right:0}
+  header .wrap,footer .wrap,.album .wrap{max-width:none;margin:0}
   .head{align-items:center}
   .head h1{font-size:40px}
-  .tot div{min-width:92px;background:color-mix(in srgb,var(--card) 70%,transparent);padding:10px 14px;border-radius:16px}
-  .tot b{font-size:32px}
-  .who{margin-top:20px;max-width:420px}
-  .chars{padding:16px 0 22px;gap:10px}
-  .ch{width:84px;padding:10px 4px 8px}
+  .who{max-width:420px}
+  .chars{padding:16px 2px 22px;gap:10px}
+  .ch{width:86px;--card-padding:10px 4px 8px}
   .ch .dot{width:44px;height:44px;font-size:20px}
   .ch .n,.ch .c{font-size:13px}
-  .bar{grid-column:1;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;background:none;backdrop-filter:none;border-bottom:0;border-right:1px solid var(--line);padding:28px 32px}
-  .bar .wrap{width:100%;max-width:300px;margin:0 auto}
-  .bar .wrap{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:14px}
-  .bar .wrap::before{order:-2;content:"篩選";font-family:Huninn,sans-serif;font-size:26px}
-  .ctl input{width:100%}
-  .st{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;width:100%;margin:0}
-  .st button{min-height:48px;padding:0 6px;border-radius:0;font-size:16px}
-  .more{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0}
-  .more select{width:100%;min-height:48px;flex:none;font-size:16px;padding:0 12px}
-  .more .tg{width:100%;flex:none;min-height:48px;font-size:16px}
+  .bar{grid-column:1;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;background:none;backdrop-filter:none;border-right:1px solid var(--color-line-divider);padding:28px 32px}
+  .bar .wrap{width:100%;max-width:300px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:14px}
+  .bar .wrap::before{order:-2;content:"篩選";font-family:var(--font-family-title);font-size:26px;color:var(--color-text-strong)}
   .ctl{width:100%}
-  .rs{align-self:flex-start;padding:0;font-size:16px}
-  .cnt{order:-1;font-size:15px;color:var(--sub);margin:0}
-  .ctl input{min-height:48px;font-size:16px;padding:0 14px}
+  .st{display:flex;width:100%;margin:0}
+  .more{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0}
+  .more .select,.more .btn{width:100%;flex:none}
+  .rs{align-self:flex-start}
+  .cnt{order:-1;font-size:15px;margin:0}
   .album{grid-column:2;padding:4px 40px 0 36px}
   .sec{margin-top:24px}
   .sec h2{font-size:22px}
   .grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
   .ph .dot{width:60px;height:60px;font-size:26px}
-  .meta{padding:10px 12px 12px}
 }
 </style>
-<style>
-.view{margin-top:16px;display:inline-flex;gap:18px;border:0;background:none;padding:0}
-.view button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:4px 2px;min-height:0;font-size:18px;font-weight:700;color:var(--sub);cursor:pointer}
-.view button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink);background:none}
-.who{margin-top:12px}
-</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1 id="ttl">蝶蝶與關關的吉伊卡哇圖鑑</h1>
+        <p class="sub muted">資料取自吉帳本「物品明細」，2026/12/5 整理；不顯示任何金額</p>
+      </div>
+      <div class="tot" id="tot"></div>
+    </div>
+    <div class="tabs view" id="view" role="tablist" aria-label="收藏中或曾經有的"><button type="button" class="tabs-item" role="tab" data-v="now" aria-selected="true">收藏中</button><button type="button" class="tabs-item" role="tab" data-v="past" aria-selected="false">曾經有的</button></div>
+    <div class="segmented who" id="who" role="group" aria-label="誰的收藏">
+      <button type="button" class="segmented-item" data-v="all" aria-pressed="true">全部</button><button type="button" class="segmented-item" data-v="me" aria-pressed="false">蝶蝶</button><button type="button" class="segmented-item" data-v="g" aria-pressed="false">關關</button><button type="button" class="segmented-item" data-v="c" aria-pressed="false">共同</button>
+    </div>
+    <div class="chars" id="chars" role="group" aria-label="依角色篩選"></div>
+  </div>
+</header>
+
+<div class="band bar">
+  <div class="wrap">
+    <div class="ctl">
+      <input class="input" id="q" type="search" placeholder="搜尋名稱、系列或編號" aria-label="搜尋">
+      <button type="button" class="btn ft" id="ft" aria-expanded="false" aria-controls="more">篩選</button>
+    </div>
+    <div class="segmented segmented-sm st" id="st" role="group" aria-label="狀態">
+
+    </div>
+    <div class="more" id="more">
+      <select class="select select-raised" id="kind" aria-label="品類"></select>
+      <select class="select select-raised" id="ser" aria-label="系列"></select>
+      <select class="select select-raised" id="grp" aria-label="分組方式"><option value="series">依系列分組</option><option value="char">依角色分組</option><option value="none">不分組</option></select>
+      <button type="button" class="btn btn-quiet" id="np" aria-pressed="false">只看缺照片</button>
+      <button type="button" class="btn btn-quiet btn-sm rs" id="rs">清除篩選</button>
+    </div>
+    <div class="cnt muted" id="cnt" aria-live="polite"></div>
+  </div>
+</div>
+
+<main class="band album"><div class="wrap" id="album"></div></main>
+
+<dialog class="dialog dlg" id="dlg" aria-labelledby="dt"><div class="dph" id="dph"></div><button type="button" class="btn btn-quiet btn-sm dialog-close" id="dx" aria-label="關閉">×</button><header class="dialog-header"><h3 class="dialog-title" id="dt"></h3></header><div class="dialog-body"><dl class="data-list" id="dd"></dl></div></dialog>
+
+<footer class="band muted"><div class="wrap">照片陸續補上中。不列出代購、送人、已賣出、已取消的項目，也不顯示任何金額。</div></footer>
+
 <script>
 {
 // id|名稱|角色|品類|系列|歸屬 d蝶蝶 g關關 c共同|狀態 h已擁有 o已訂未到 s待賣出|數量|備註
@@ -547,8 +456,8 @@ M0246|豆豆眼 古本屋|古本屋|娃娃|香港豆豆眼|d|x|1|第 1 套|K0209
 let PHOTOS={},DB=null,AS=null,CUR=null,GAL=[],GI=0;
 function showG(i){
   const d=$("dph");
-  if(!GAL.length){d.innerHTML=dot(i.g)+`<p>還沒有照片</p>`;return}
-  d.innerHTML=`<img src="${esc(GAL[GI])}" alt="">`+(GAL.length>1?`<button class="gv gp" aria-label="上一張">‹</button><button class="gv gn" aria-label="下一張">›</button><div class="gt">${GAL.map((u,k)=>`<button class="${k===GI?"on":""}" data-k="${k}" aria-label="第 ${k+1} 張"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:"");
+  if(!GAL.length){d.innerHTML=dot(i.g)+`<p class="muted">還沒有照片</p>`;return}
+  d.innerHTML=`<img src="${esc(GAL[GI])}" alt="">`+(GAL.length>1?`<button type="button" class="btn btn-sm gv gp" aria-label="上一張">‹</button><button type="button" class="btn btn-sm gv gn" aria-label="下一張">›</button><div class="gt">${GAL.map((u,k)=>`<button type="button" class="card card-interactive" aria-pressed="${k===GI}" data-k="${k}" aria-label="第 ${k+1} 張"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:"");
   const go=k=>{GI=(k+GAL.length)%GAL.length;showG(i)};
   d.querySelector(".gp")&&(d.querySelector(".gp").onclick=e=>{e.stopPropagation();go(GI-1)});
   d.querySelector(".gn")&&(d.querySelector(".gn").onclick=e=>{e.stopPropagation();go(GI+1)});
@@ -584,26 +493,26 @@ function render(){
   const base=all.filter(i=>PAST.has(i.st)===past);
   const STS=past?[["all","全部"],["x","已賣出"],["g","送人"],["p","準備賣出"]]:[["all","全部"],["h","已擁有"],["o","已訂未到"]];
   if(!STS.some(([v])=>v===S.st))S.st="all";
-  $("st").innerHTML=STS.map(([v,l])=>`<button data-v="${v}" aria-pressed="${S.st===v}">${l}</button>`).join("");
-  $("st").style.gridTemplateColumns=`repeat(${STS.length===3?3:2},1fr)`;
-  document.querySelectorAll("#view button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.view));
+  $("st").innerHTML=STS.map(([v,l])=>`<button type="button" class="segmented-item" data-v="${v}" aria-pressed="${S.st===v}">${l}</button>`).join("");
+  document.querySelectorAll("#view button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===S.view));
   const T=$("tot");
   T.innerHTML=(past?[["",sum(base),"曾經有的"],["s",sum(base.filter(i=>i.st==="x")),"已賣出"],["",sum(base.filter(i=>i.st==="g")),"送人"],["o",sum(base.filter(i=>i.st==="p")),"準備賣出"]]
-    :[["",sum(base),"收藏件數"],["",sum(base.filter(i=>i.st==="h")),"已擁有"],["o",sum(base.filter(i=>i.st==="o")),"已訂未到"],["s",sum(all.filter(i=>PAST.has(i.st))),"曾經有的"]]).map(([c,n,l])=>`<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join("");
+    :[["",sum(base),"收藏件數"],["",sum(base.filter(i=>i.st==="h")),"已擁有"],["o",sum(base.filter(i=>i.st==="o")),"已訂未到"],["s",sum(all.filter(i=>PAST.has(i.st))),"曾經有的"]]).map(([c,n,l])=>`<div class="stat"><p class="stat-label">${l}</p><div class="stat-row"><p class="stat-value">${n}</p></div></div>`).join("");
   const counts={};base.forEach(i=>counts[i.g]=(counts[i.g]||0)+i.q);
-  $("chars").innerHTML=`<button class="ch" data-c="" aria-pressed="${!S.ch}"><span class="dot" style="background:var(--band)" aria-hidden="true">全</span><span class="n">全部角色</span><span class="c">${sum(base)}</span></button>`+CH.filter(([c])=>counts[c]).map(([c])=>`<button class="ch" data-c="${esc(c)}" aria-pressed="${S.ch===c}">${dot(c)}<span class="n">${esc(c)}</span><span class="c">${counts[c]}</span></button>`).join("");
+  $("chars").innerHTML=`<button type="button" class="card card-interactive card-flat ch" data-c="" aria-pressed="${!S.ch}"><span class="dot" style="background:#dcecff" aria-hidden="true">全</span><span class="n">全部角色</span><span class="c muted">${sum(base)}</span></button>`+CH.filter(([c])=>counts[c]).map(([c])=>`<button type="button" class="card card-interactive card-flat ch" data-c="${esc(c)}" aria-pressed="${S.ch===c}">${dot(c)}<span class="n">${esc(c)}</span><span class="c muted">${counts[c]}</span></button>`).join("");
   const q=S.q.trim().toLowerCase();
   const list=base.filter(i=>(!S.ch||i.g===S.ch)&&(S.st==="all"||i.st===S.st)&&(!S.kind||i.kind===S.kind)&&(!S.ser||i.ser===S.ser)&&(!q||(i.name+i.ser+i.id+i.k+i.ch+i.note).toLowerCase().includes(q))&&(!S.np||!PHOTOS[i.id]));
   $("cnt").textContent=`顯示 ${list.length} 筆、共 ${sum(list)} 件`;
-  const card=i=>`<button class="card" data-id="${i.id}"><div class="ph" style="--c:${COL[i.g]||"#e6e9ef"}">${PHOTOS[i.id]?`<img src="${esc(PHOTOS[i.id][0])}" alt="" loading="lazy">`:dot(i.g)}${PHOTOS[i.id]&&PHOTOS[i.id].length>1?`<span class="pc">${PHOTOS[i.id].length} 張</span>`:""}${i.q>1?`<span class="q">×${i.q}</span>`:""}${i.own!=="d"?`<span class="ow ow-${i.own}">${OW[i.own]}</span>`:""}</div><div class="meta"><span class="nm">${esc(i.name)}</span>${i.note?`<span class="nt">${esc(i.note)}</span>`:""}<span class="sm"><span>${i.k||i.id}</span><span class="pill p-${i.st}">${ST[i.st]}</span></span></div></button>`;
+  const OWC={g:"category-pink",c:"category-violet"},STC={h:"badge-success",o:"badge-warning",x:"",g:"",p:"badge-category category-pink"};
+  const card=i=>`<button type="button" class="card card-interactive item" data-id="${i.id}"><div class="card-media"><div class="ph" style="--c:${COL[i.g]||"#e6e9ef"}">${PHOTOS[i.id]?`<img src="${esc(PHOTOS[i.id][0])}" alt="" loading="lazy">`:dot(i.g)}${PHOTOS[i.id]&&PHOTOS[i.id].length>1?`<span class="br"><span class="badge badge-sm badge-ink badge-pill">${PHOTOS[i.id].length} 張</span></span>`:""}${i.q>1?`<span class="tr"><span class="badge badge-sm badge-ink badge-pill">×${i.q}</span></span>`:""}${i.own!=="d"?`<span class="tl"><span class="badge badge-sm badge-pill badge-category ${OWC[i.own]}">${OW[i.own]}</span></span>`:""}</div></div><div class="meta"><span class="nm">${esc(i.name)}</span>${i.note?`<span class="nt muted">${esc(i.note)}</span>`:""}<span class="sm muted"><span>${i.k||i.id}</span><span class="badge badge-sm ${STC[i.st]}">${ST[i.st]}</span></span></div></button>`;
   let html="";
-  if(!list.length)html=`<p class="empty">沒有符合的收藏，試試清除篩選。</p>`;
+  if(!list.length)html=`<div class="empty"><p class="empty-description">沒有符合的收藏，試試清除篩選。</p></div>`;
   else if(S.grp==="none")html=`<div class="grid">${list.map(card).join("")}</div>`;
   else{
     const k=S.grp==="char"?"g":"ser",g=new Map();
     list.forEach(i=>{if(!g.has(i[k]))g.set(i[k],[]);g.get(i[k]).push(i)});
     const order=S.grp==="char"?CH.map(c=>c[0]):[...g.keys()].sort((a,b)=>sum(g.get(b))-sum(g.get(a)));
-    html=order.filter(x=>g.has(x)).map(x=>`<section class="sec"><h2>${esc(x)}<small>${sum(g.get(x))} 件</small></h2><div class="grid">${g.get(x).map(card).join("")}</div></section>`).join("");
+    html=order.filter(x=>g.has(x)).map(x=>`<section class="sec"><h2>${esc(x)}<span class="badge badge-pill">${sum(g.get(x))} 件</span></h2><div class="grid">${g.get(x).map(card).join("")}</div></section>`).join("");
   }
   $("album").innerHTML=html;
   document.querySelectorAll("#st button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.st));
@@ -617,7 +526,7 @@ function open(id){
   const i=items.find(x=>x.id===id);if(!i)return;
   GAL=PHOTOS[i.id]||[];GI=0;showG(i);
   $("dt").textContent=i.name;
-  $("dd").innerHTML=[["款式編號",i.k||"—"],["明細編號",i.id],["角色",i.ch],["品類",i.kind],["系列",i.ser],["狀態",ST[i.st]],["歸屬",OW[i.own]],["數量",i.q+" 件"],...(i.note?[["備註",i.note]]:[])].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
+  $("dd").innerHTML=[["款式編號",i.k||"—"],["明細編號",i.id],["角色",i.ch],["品類",i.kind],["系列",i.ser],["狀態",ST[i.st]],["歸屬",OW[i.own]],["數量",i.q+" 件"],...(i.note?[["備註",i.note]]:[])].map(([a,b])=>`<div class="data-list-item"><dt class="data-list-term">${a}</dt><dd class="data-list-value">${esc(b)}</dd></div>`).join("");
   CUR=i.id;
   if(!$("dlg").open)$("dlg").showModal();
 }
@@ -627,7 +536,7 @@ $("st").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.
 ["kind","ser","grp"].forEach(k=>$(k).addEventListener("change",e=>{S[k]=e.target.value;render()}));
 $("q").addEventListener("input",e=>{S.q=e.target.value;render()});
 $("rs").addEventListener("click",()=>{S={...DEF,own:S.own};render()});
-$("album").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)open(c.dataset.id)});
+$("album").addEventListener("click",e=>{const c=e.target.closest(".item");if(c)open(c.dataset.id)});
 $("dx").addEventListener("click",()=>$("dlg").close());
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
 $("np").addEventListener("click",()=>{S.np=!S.np;render()});
