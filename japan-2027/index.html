@@ -50,6 +50,10 @@ h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance;color:var(--color-text-stron
 .tl li:last-child{border-bottom:0}
 .tl .t{font-weight:700;color:var(--color-text-strong);white-space:nowrap;font-size:15px}
 .tl .note{display:block;font-size:13px;color:var(--color-text-muted);margin-top:2px}
+.alts{grid-column:2/-1;display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;border:1px solid var(--color-line-divider);border-radius:12px;padding:10px 12px}
+.ab{width:28px;height:28px;border-radius:50%;border:2px solid var(--color-text-strong);color:var(--color-text-strong);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt .when{display:block;font-size:12px;margin-top:6px;color:var(--color-text-strong);font-weight:700}
 .full{width:100%}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 
@@ -159,8 +163,7 @@ const DAYS=[
 ['前一晚','2/21 搭末班機場捷運到桃園 T2 接關關','CI924 22:55 到，在機場等','臺灣桃園國際機場第二航廈'],
 ['04:00','華航櫃台報到','最晚 04:00 前'],
 ['05:00','CI2130 桃園 T2 → 09:40 新千歲',''],
-['出關後','A：國際線 84 號乘車處直接搭機場巴士 A 線到すすきの','¥1,500；11:00 後才出關或很累就選 A','新千歳空港 国際線ターミナル'],
-['或','B：走 2F 連通道到國內線，逛 30–40 分、吃早午餐，再從國內線 1F 搭 A 線','10:40 前出關又有精神就選 B；不用回國際線','新千歳空港 国内線ターミナル'],
+['出關後',{alt:[['A','直接搭機場巴士','國際線 84 號乘車處搭 A 線到すすきの，¥1,500','11:00 後才出關，或很累','新千歳空港 国際線ターミナル'],['B','先逛國內線再走','走 2F 連通道到國內線，逛 30–40 分、吃早午餐，再從國內線 1F 搭 A 線；不用回國際線','10:40 前出關，又有精神','新千歳空港 国内線ターミナル']]}],
 ['中午','到飯店寄放行李，附近吃午餐','すすきの走路或地鐵一站到中島公園'],
 ['14:00','Vessel Inn check-in 補眠','','ベッセルイン札幌中島公園'],
 ['晚餐','走路約 8 分到薄野吃湯咖哩','例如 Suage+，不能訂位、LINE 叫號；17:00 前到比較不用等','すすきの 札幌'],
@@ -280,7 +283,7 @@ function renderDays(){
  const x=DAYS[cur];
  $('#dayview').innerHTML=`<div class="stack"><article class="card card-flat"><header class="card-header"><h3 class="card-title">${zh(x.title)}</h3></header><div class="card-body"><div class="badges"><span class="badge">${md(x.d)}（${x.w}）</span><span class="badge">${x.area}</span>${x.stay?`<span class="badge">住 ${x.stay}</span>`:(cur===DAYS.length-1?'<span class="badge">晚上回台灣</span>':'')}</div>${x.note?`<p class="small" style="margin:8px 0 0">${x.note}</p>`:''}</div></article>`+
  (x.must?`<div class="alert alert-warning" role="status"><div class="alert-body"><p class="alert-description"><b>要先訂：</b>${zh(x.must.join('；'))}</p></div></div>`:'')+
- `<article class="card"><div class="card-body"><ul class="tl">${x.items.map(r=>`<li><span class="t">${r[0]}</span><span>${zh(r[1])}${r[2]?`<span class="note">${zh(r[2])}</span>`:''}</span>${r[3]?`<a class="btn btn-sm" href="${map(r[3])}" aria-label="在地圖上看">地圖</a>`:'<span></span>'}</li>`).join('')}</ul></div></article>`+dayRoute(x)+'</div>';
+ `<article class="card"><div class="card-body"><ul class="tl">${x.items.map(r=>r[1]&&r[1].alt?`<li><span class="t">${r[0]}</span><div class="alts"><span class="badge" style="justify-self:start">二選一，看當下狀況</span>${r[1].alt.map(a=>`<div class="opt"><span class="ab">${a[0]}</span><div><b>${zh(a[1])}</b><span class="note">${zh(a[2])}</span><span class="when">適合：${zh(a[3])}</span></div><a class="btn btn-sm" href="${map(a[4])}" aria-label="在地圖上看">地圖</a></div>`).join('')}</div></li>`:`<li><span class="t">${r[0]}</span><span>${zh(r[1])}${r[2]?`<span class="note">${zh(r[2])}</span>`:''}</span>${r[3]?`<a class="btn btn-sm" href="${map(r[3])}" aria-label="在地圖上看">地圖</a>`:'<span></span>'}</li>`).join('')}</ul></div></article>`+dayRoute(x)+'</div>';
  $('#todayhint').textContent=idx>=0?'今天是 Day '+(idx+1):'';
 }
 $('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;ls.set('jp27-day',cur);renderDays();});
