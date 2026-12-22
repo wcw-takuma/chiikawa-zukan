@@ -101,6 +101,12 @@ summary{cursor:pointer;min-height:32px}
  #t-phr{grid-column:1/-1}
  .phr{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+.jt{border-bottom:1px dotted currentColor;cursor:pointer;position:relative;border-radius:2px}
+.jt[aria-expanded=true]::after{content:attr(data-tr);position:absolute;left:0;top:calc(100% + 4px);width:max-content;max-width:min(260px,70vw);white-space:normal;background:var(--color-text-strong);color:var(--color-surface-base);font-size:13px;font-weight:500;line-height:1.4;padding:5px 9px;border-radius:8px;z-index:8;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.dnote textarea{width:100%;border:1px solid var(--color-line-divider);border-radius:12px;background:transparent;color:inherit;padding:8px 10px;font:inherit;font-size:15px;margin-top:6px;resize:vertical}
+.taxs{margin:0;padding:0 0 0 22px;display:grid;gap:10px}.taxs li b{display:block;font-size:16px}.taxs li>span{display:block;font-size:14px;color:var(--color-text-muted);margin-top:2px}
+.printonly{display:none}
+@media print{body{padding:0!important;background:#fff;color:#000}.top,.bottom-tabs,main,.big-ov{display:none!important}.printonly{display:block!important}.pday{break-after:page;padding-right:25%;font-size:12pt;line-height:1.5}.pday h3{font-size:16pt;margin:0 0 8px}.pday li{margin:6px 0}.pblank{border-top:1px dashed #999;margin-top:16px;padding-top:4px;color:#999;min-height:120px}.jt{border:0}.jt::after{content:'（' attr(data-tr) '）'}}
 </style>
 </head>
 <body>
@@ -121,7 +127,7 @@ summary{cursor:pointer;min-height:32px}
 
 <main class="wrap">
 <section class="view" id="v-plan" aria-label="行程">
- <div class="sec-h"><h2>每日行程</h2><span class="small mute" id="todayhint"></span></div>
+ <div class="sec-h"><h2>每日行程</h2><span class="btns" style="align-items:center"><span class="small mute" id="todayhint"></span><button class="btn btn-sm" type="button" id="printbtn">列印</button></span></div>
  <div class="days" id="days" role="group" aria-label="選擇哪一天"></div>
  <div id="dayview"></div>
 </section>
@@ -134,7 +140,7 @@ summary{cursor:pointer;min-height:32px}
 
 <section class="view" id="v-tool" aria-label="工具">
  <div class="sec-h"><h2>旅途工具</h2></div>
- <div class="jump" id="tnav"><button type="button" class="btn btn-sm" data-t="t-yen">日圓換台幣</button><button type="button" class="btn btn-sm" data-t="t-wx">天氣穿著</button><button type="button" class="btn btn-sm" data-t="t-phr">常用日文</button><button type="button" class="btn btn-sm" data-t="t-sos">緊急電話</button></div>
+ <div class="jump" id="tnav"><button type="button" class="btn btn-sm" data-t="t-yen">日圓換台幣</button><button type="button" class="btn btn-sm" data-t="t-wx">天氣穿著</button><button type="button" class="btn btn-sm" data-t="t-phr">常用日文</button><button type="button" class="btn btn-sm" data-t="t-ana">停飛應變</button><button type="button" class="btn btn-sm" data-t="t-sos">緊急電話</button></div>
  <div class="stack">
 
  <article class="card tool" id="t-yen">
@@ -160,6 +166,18 @@ summary{cursor:pointer;min-height:32px}
   <div class="card-body phr" id="phr"></div>
  </article>
 
+ <article class="card tool" id="t-ana">
+  <header class="card-header"><h3 class="card-title">2/27 班機停飛怎麼辦</h3><p class="card-description">新千歲下大雪時 ANA 可能延誤或停飛。照順序做，兩個人分頭進行。</p></header>
+  <div class="card-body"><ol class="taxs">
+   <li><b>先看航班狀態</b><span>ANA App 或官網查航班。已託運行李的話，改票後要跟地勤說要領回。</span></li>
+   <li><b>一人用 App 改票、一人排櫃台</b><span>天候造成的停飛或延誤，退票不收取消手續費（ANA 官方）。改搭其他航班用 App 或官網最快，改票規則以 ANA 當天公告為準。</span></li>
+   <li><b>同時先訂住宿</b><span>訂可免費取消的房：機場周邊 → 千歲 → 札幌市區。改票確定後再取消多的。</span></li>
+   <li><b>通知池袋飯店</b><span>打電話說會晚到或延後入住，避免被當成 no-show 取消。</span></li>
+   <li><b>調整 2/28</b><span>樂園門票不能改，盡量趕上 15:20–15:40；來不及就先放棄川越。</span></li>
+   <li><b>費用</b><span>天候原因多出來的住宿、交通費原則上自己付；ANA 若通知你屬於補償對象，再照通知申請。收據都留著。</span></li>
+  </ol></div>
+ </article>
+
  <article class="card tool" id="t-sos">
   <header class="card-header"><h3 class="card-title">緊急電話</h3><p class="card-description">日本打這些號碼，手機直接撥就可以。</p></header>
   <div class="card-body"><dl class="data-list sos">
@@ -169,9 +187,10 @@ summary{cursor:pointer;min-height:32px}
  </article>
  </div>
 </section>
-<div class="big-ov" id="ov" role="dialog" aria-label="放大顯示"><div><div class="jp" id="ovj"></div><div class="zhq" id="ovz"></div><p class="small" style="color:#999;margin-top:28px">點任何地方關閉</p></div></div>
+<div class="big-ov" id="ov" role="dialog" aria-label="放大顯示"><div><div class="jp" id="ovj"></div><div class="zhq" id="ovz"></div><button type="button" class="btn btn-primary" id="ovsay" style="margin-top:18px">🔊 唸出來</button><p class="small" id="ovmsg" style="color:#a02a17;min-height:1.4em;margin:8px 0 0"></p><p class="small" style="color:#999;margin-top:28px">點任何地方關閉</p></div></div>
 </main>
 
+<div id="printall" class="printonly"></div>
 <nav class="bottom-tabs" aria-label="分頁">
  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>行程</a>
  <a href="#chiikawa" data-v="chii"><span class="ico-chii" aria-hidden="true"></span>吉伊卡哇</a>
@@ -186,32 +205,34 @@ const DAYS=[
 ['04:00','華航櫃台報到','最晚 04:00 前'],
 ['05:00','CI2130 桃園 T2 → 09:40 新千歲',''],
 ['出關後',{alt:[['A','直接搭機場巴士','國際線 84 號乘車處搭 A 線到すすきの，¥1,500','11:00 後才出關，或很累','新千歳空港 国際線ターミナル'],['B','先逛國內線再走','走 2F 連通道到國內線，逛 30–40 分、吃早午餐，再從國內線 1F 搭 A 線；不用回國際線','10:40 前出關，又有精神','新千歳空港 国内線ターミナル']]}],
-['中午','到飯店寄放行李，附近吃午餐','すすきの走路或地鐵一站到中島公園'],
+['中午','到飯店寄放行李，附近吃午餐','すすきの下車後走約 8 分；或搭地鐵南北線往真駒內方向一站到中島公園，2 號出口出來走 1 分','ベッセルイン札幌中島公園'],
 ['14:00','Vessel Inn check-in 補眠','','ベッセルイン札幌中島公園'],
 ['晚餐','走路約 8 分到薄野吃湯咖哩','例如 Suage+，不能訂位、LINE 叫號；17:00 前到比較不用等','すすきの 札幌'],
 ['飯後','狸小路散步，吃夜聖代（シメパフェ）','吃完就回去睡','狸小路商店街']]},
 {d:'2027-02-23',w:'二',area:'札幌',stay:'',title:'札幌市區',note:'日本國定假日（天皇誕生日），人比較多',items:[
 ['10:00','ちいかわらんど 札幌パルコ店','PARCO 本館 B2，開門就進去，連假下午人多','ちいかわらんど 札幌パルコ店'],
 ['10:45','走去二条市場','約 15 分'],
-['11:00','海膽專賣店 世壱屋 札幌南二条店（早午餐）','冬天限定三大蟹比較丼；二条市場旁，午間 9:00–16:00（L.O. 15:30）；TableCheck 1 月中起每週看，2/10 前訂不到再打電話','うに専門店世壱屋 札幌南二条店'],
+['11:00','海膽專賣店 世壱屋 札幌南二条店（早午餐）','冬季主打 3 大蟹食べ比べ丼 ¥6,600–7,700，但 2/25 場外市場會吃螃蟹，這裡可改點海膽為主；二条市場旁，午間 9:00–16:00（L.O. 15:30）；TableCheck 1 月中起每週看，2/10 前訂不到再打電話','うに専門店世壱屋 札幌南二条店'],
 ['飯後','順逛二条市場','螃蟹、海鮮攤','二条市場'],
-['下午','大通公園、札幌電視塔、時計台','走地下街最穩','さっぽろテレビ塔'],
+['下午','回飯店補眠','前一晚幾乎沒睡；大通、電視塔、時計台移到 2/24 平日下午，比較不擠','ベッセルイン札幌中島公園'],
 ['晚餐','札幌味噌拉麵','拉麵橫丁或名店','元祖さっぽろラーメン横丁'],
-['晚上','狸小路、薄野散步','可吃夜聖代（シメパフェ）','狸小路商店街']]},
+['晚上','狸小路、薄野散步','可吃夜聖代（シメパフェ）；要補貨可去 COCONO SUSUKINO 地下一樓超市','狸小路商店街']]},
 {d:'2027-02-24',w:'三',area:'札幌',stay:'',title:'白色戀人＋成吉思汗',must:['開拓使館 18:15 已訂'],items:[
 ['早餐','Vessel Inn 自助早餐','2F，6:00–9:30；加購約 ¥3,200／人，8:00–9:00 最多人','ベッセルイン札幌中島公園'],
 ['上午','地鐵東西線到宮の沢，白色戀人公園','冬季點燈期 10:00–19:00，付費區 16:30 最後入館','白い恋人パーク'],
-['中午','味の三平（味噌拉麵元祖）','大丸藤井セントラル 4F；10 席、只收現金；L.O. 18:20；2/24 週三有開','味の三平 札幌'],
-['下午','自由逛街、補藥妝伴手禮','或回飯店休息'],
+['中午','味の三平（味噌拉麵元祖）','大丸藤井セントラル 4F；午餐 11:00–15:30；10 席、只收現金；公休週一與每月第 2、4 個週二，2/24 週三有開','味の三平 札幌'],
+['下午','大通公園、札幌電視塔、時計台','味の三平就在大通，吃完直接走；走地下街最穩；順路到大通公園旅遊服務中心拿免費雜誌「るるぶFREE 札幌」（有折價券）','さっぽろテレビ塔'],
 ['16:30','札幌啤酒博物館','自由參觀 ¥1,000、含試飲 ¥2,000；17:30 最後入館','サッポロビール博物館'],
 ['18:15','札幌啤酒園 開拓使館 成吉思汗烤肉','','サッポロビール園']]},
 {d:'2027-02-25',w:'四',area:'札幌',stay:'',title:'円山＋藻岩山夜景',items:[
-['上午','睡飽，地鐵東西線到二十四軒站','走 7–10 分到場外市場'],
-['早午餐','場外市場吃螃蟹','北のグルメ亭（7:00–15:00，年中無休，水槽挑活蟹現煮）、まるさん亭、うめぇ堂螃蟹丼約 ¥1,800','札幌場外市場'],
-['之後','東西線兩站到円山公園站',''],
-['上午','北海道神宮','雪地神社，抽籤；境內六花亭神宮茶屋（9:00–16:00）吃現烤「判官さま」','北海道神宮'],
-['上午','円山動物園','2 月 9:30–16:00（15:30 最後入園）；北極熊、企鵝','札幌市円山動物園'],
-['傍晚','路面電車＋纜車上藻岩山','冬季 11:00–22:00；下山可能等 1 小時，停駛就改電視塔','もいわ山ロープウェイ'],
+['09:40','地鐵東西線到二十四軒站','走 7–10 分到場外市場'],
+['10:00','場外市場吃螃蟹','北のグルメ亭（7:00–15:00，年中無休，水槽挑活蟹現煮）、まるさん亭、うめぇ堂螃蟹丼約 ¥1,800','札幌場外市場'],
+['11:15','東西線兩站到円山公園站','走到神宮約 15 分'],
+['11:30','北海道神宮','雪地神社，抽籤；境內六花亭神宮茶屋（9:00–16:00）吃現烤「判官さま」','北海道神宮'],
+['12:45','円山動物園','14:00 看企鵝散步（冬季 11:00、14:00）；冬季 9:30–16:00、15:30 最後入園；第 2、4 個週三休，2/25 週四有開','札幌市円山動物園'],
+['15:30','出園往藻岩山','到市電「ロープウェイ入口」站，路線用 Google Maps 查','ロープウェイ入口停留場'],
+['16:45','路面電車＋纜車上藻岩山','平日免費接駁 17:15 才發車，從市電站走上坡約 8 分到山麓站；日落約 17:15–17:20，提早上山看黃昏轉夜景；纜車上行末班 21:30、下山到 22:00；下山可能等 1 小時，停駛就改電視塔','もいわ山ロープウェイ'],
+['下山','接駁巴士回市電「ロープウェイ入口」','免費接駁平日最晚 21:15，之後走 8 分到市電站；市電末班待確認，出發前查 Google Maps','ロープウェイ入口停留場'],
 ['晚餐','下山後在薄野隨意吃','不先訂位；螃蟹已在場外市場吃過']]},
 {d:'2027-02-26',w:'五',area:'小樽',stay:'',title:'小樽一日遊',items:[
 ['早上','簡單吃早餐，札幌站搭 JR 到小樽','便利商店或札幌站；約 40 分，不用帶行李','小樽駅'],
@@ -219,26 +240,28 @@ const DAYS=[
 ['下午','吃完一路往南：運河 → ちいかわもぐもぐ本舗 小樽店','＋ちいかわベビーカステラ；南小樽站走 8 分','ちいかわもぐもぐ本舗 小樽'],
 ['下午','堺町通','LeTAO、北一硝子、音樂盒堂','堺町通り商店街 小樽'],
 ['邊走邊吃','かま栄 工場直売店：現炸パンロール','堺町 3-7，有內用區；北菓楼小樽本館也在附近','かま栄 工場直売店'],
-['傍晚','小樽運河點燈','','小樽運河'],
-['晚餐','若鶏時代なると 本店：炸半隻雞','11:00–21:00（L.O. 20:30），小樽站走 8 分；吃完直接搭 JR 回札幌','若鶏時代なると 本店']]},
-{d:'2027-02-27',w:'六',area:'札幌→東京',stay:'',title:'飛東京',must:['ANA NH068（已訂）','羽田→池袋機場巴士（要不要搭待決定）'],items:[
+['傍晚','小樽運河點燈','日落約 17:20，天黑後燈比較漂亮','小樽運河'],
+['晚餐','若鶏時代なると 本店：炸半隻雞','11:00–21:00（L.O. 20:30），小樽站走 8 分；吃完直接搭 JR 回札幌；21:00 後只有普通車、約 20 分一班，末班 23:08 小樽發','若鶏時代なると 本店']]},
+{d:'2027-02-27',w:'六',area:'札幌→東京',stay:'',title:'飛東京',must:['ANA NH068（已訂）','羽田→池袋搭利木津巴士（是否要先預約待確認）'],items:[
 ['06:00','Vessel Inn 自助早餐','加購約 ¥3,200／人；週六開門就去最不用排','ベッセルイン札幌中島公園'],
 ['上午','回房整理，中島公園散步','','中島公園 札幌'],
-['11:00','Vessel Inn 退房','機場巴士或地鐵＋JR 到新千歲，約 1 小時','ベッセルイン札幌中島公園'],
+['11:00','Vessel Inn 退房','走到すすきの（南4西3）巴士站','ベッセルイン札幌中島公園'],
+['12:19','札幌駅前・薄野線巴士 → 13:27 新千歲','¥1,500、不用預約，滿座要等下一班；最晚搭 12:49 班（13:57 到），13:09 太趕','すすきの 南4西3 バス停'],
 ['中午','國內線航廈午餐、補伴手禮','拉麵道場、ROYCE’ 巧克力工廠、六花亭、北海道牛奶霜淇淋','新千歳空港 国内線ターミナル'],
 ['15:10','託運行李截止','每人 20 公斤'],
 ['15:30','ANA NH068 新千歲 → 17:10 羽田',''],
-['傍晚','機場巴士直達飯店正門口','約 60–70 分；趕時間改京急＋山手線','サンシャインシティプリンスホテル'],
+['傍晚','利木津巴士直達飯店正門口','約 60–70 分，帶行李最輕鬆；羽田發車要不要先預約，出發前到官網確認；趕時間改京急＋山手線','サンシャインシティプリンスホテル'],
 ['晚餐','池袋東口、陽光城','','池袋駅 東口'],
 ['20:00','LINE 搶隔天川越吃吃本舖入店券','先搶先贏、一人一張，目標 10:00 前後時段；先設鬧鐘，兩支手機都先登入 LINE']]},
-{d:'2027-02-28',w:'日',area:'川越＋池袋',stay:'',title:'吉伊卡哇日',must:['ちいかわパーク 12/15 台灣 11:00 開賣（入場窗口每 20 分一格；首選 15:20–15:40，次選 15:00–15:20）','川越店入店券 2/27 20:00 LINE 先搶'],items:[
+{d:'2027-02-28',w:'日',area:'川越＋池袋',stay:'',title:'吉伊卡哇日',must:['ちいかわパーク 15:20–15:40 已訂','川越店入店券 2/27 20:00 LINE 先搶'],items:[
 ['08:30','池袋搭東武東上線急行到川越市','約 30 分、約 ¥500，再走 15 分','川越市駅'],
 ['09:20','小川菊排隊抽號碼牌','約 9:40–9:50 發號；週日 10:40 第一輪','小川菊 川越'],
 ['10:00','ちいかわもぐもぐ本舗 川越店','照前一晚搶到的入店時段；川越限定番薯造型','ちいかわもぐもぐ本舗 川越店'],
 ['10:40','小川菊 鰻魚飯','10:35 前回到店門口'],
 ['午後','小江戶一番街、時之鐘、菓子屋橫丁','邊走邊吃番薯點心、超長麩菓子','川越 時の鐘'],
-['13:50','離開老街回池袋','到樂園入口抓 80 分；搶到 15:00–15:20 窗口要 13:30 前離開'],
-['15:20','ちいかわパーク（15:20–15:40 入場）','完全預約制，成人 ¥3,500；入場窗口約 20 分，遲到可能不能進','ちいかわパーク 池袋'],
+['13:50','離開老街回池袋','到樂園入口抓 80 分'],
+['15:00','池袋站 → 樂園入口（在地下）','東口 35 號出口直走 → サンシャイン60通り直走 → 「サンシャインシティ地下道入口」搭手扶梯下去 → 地下道走到底是アネックス B1 入口；寫著大大「ちいかわパーク」的門是出口，進不去','ちいかわパーク 池袋'],
+['15:20','ちいかわパーク（15:20–15:40 入場）','已訂；入口出示 email 收到的 QR；入場窗口約 20 分，遲到可能不能進；同一張收據含稅滿 ¥10,000 送徽章 1 個（送完為止）','ちいかわパーク 池袋'],
 ['晚餐','池袋東口吃拉麵','不去拉麵豚；吃完回飯店休息','池袋駅 東口'],
 ['晚上','陽光城、池袋東口逛街','','サンシャインシティ']]},
 {d:'2027-03-01',w:'一',area:'原宿＋新宿',stay:'',title:'原宿・新宿',must:['ちいかわベーカリー預約券（待訂）'],items:[
@@ -269,7 +292,7 @@ const CHII=[
 ['ちいかわらんど 札幌パルコ店','2/23（二）下午','free','不用預約','札幌 PARCO 本館 B2，10:00–20:00','ちいかわらんど 札幌パルコ店'],
 ['ちいかわもぐもぐ本舗 小樽店','2/26（五）下午','free','不用預約','小樽限定商品約 90 種，旁邊有ベビーカステラ','ちいかわもぐもぐ本舗 小樽','https://www.chiikawamogumogu.jp','官網'],
 ['ちいかわもぐもぐ本舗 川越店','2/28（日）10:00 前後','todo','2/27 20:00 搶券','週六日、國定假日要前一晚 20:00 起在官方 LINE 先搶入店券，一人一張；9:30–17:30','ちいかわもぐもぐ本舗 川越店','https://lin.ee/Di0FUyj','加 LINE 好友'],
-['ちいかわパーク','2/28（日）15:20–15:40','todo','12/15 台灣 11:00 開賣','アソビュー! 日時指定，一帳號最多 5 張，成人 ¥3,500；入場窗口每 20 分一格；首選 15:20–15:40，次選 15:00–15:20','ちいかわパーク 池袋','https://chiikawapark-tokyo.jp/','官網・購票'],
+['ちいかわパーク','2/28（日）15:20–15:40','done','已訂','15:20–15:40 入場，2 位；遲到可能不能進','ちいかわパーク 池袋','https://chiikawapark-tokyo.jp/','官網・購票'],
 ['ちいかわレストラン／ラーメン豚','2/28（日）晚餐','free','可有可無','レストラン：ローチケ整理券（要日本手機號碼）；豚：LivePocket 免費整理券，只有 11:00–14:00 要預約，晚餐不用','池袋パルコ ちいかわレストラン','https://l-tike.com/chiikawa_restaurant/','レストラン 整理券','https://the-guest.com/chiikawaramenbuta_ikebukuro/','ラーメン豚 官網'],
 ['ちいかわベーカリー','3/1（一）上午','todo','待訂','ローチケ時間指定 ¥1,000（含 ¥1,000 購物券）；18 點後免預約','ちいかわベーカリー 原宿','https://chiikawabakery.jp','官網・預約'],
 ['ちいかわらんど 原宿店','3/1（一）上午','free','不用預約','人多時可能發整理券','ちいかわらんど 原宿店'],
@@ -281,12 +304,14 @@ const ZH=[['ちいかわもぐもぐ本舗','吉伊卡哇吃吃本舖'],['ちい
 const ZRE=new RegExp(ZH.map(z=>z[0].replace(/[.*+?^${}()|[\]\\!]/g,'\\$&')).sort((a,b)=>b.length-a.length).join('|'),'g');
 const ZM=Object.fromEntries(ZH);
 const ZT=new RegExp(ZRE.source);
-const zh=t=>String(t).split(/([，；。、→｜：:（）()／\/])/).map(g=>{if(!ZT.test(g))return g;const tr=g.replace(ZRE,m=>ZM[m]).replace(/^[＋\s]+|[＋\s]+$/g,'');return g.replace(/\s+$/,'')+'<span class="zh">（'+tr+'）</span>'+(/\s$/.test(g)?' ':'')}).join('');
+const zh=t=>String(t).split(/([，；。、→｜：:（）()／\/])/).map(g=>{if(!ZT.test(g))return g;const tr=g.replace(ZRE,m=>ZM[m]).replace(/^[＋\s]+|[＋\s]+$/g,'');return '<span class="jt" tabindex="0" role="button" aria-expanded="false" data-tr="'+esc(tr)+'">'+g.replace(/\s+$/,'')+'</span>'+(/\s$/.test(g)?' ':'')}).join('');
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const local=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 const md=s=>{const [,m,d]=s.split('-');return (+m)+'/'+(+d)};
+document.addEventListener('click',e=>{const j=e.target.closest('.jt');document.querySelectorAll('.jt[aria-expanded=true]').forEach(x=>{if(x!==j)x.setAttribute('aria-expanded','false')});if(!j)return;e.preventDefault();e.stopPropagation();j.setAttribute('aria-expanded',j.getAttribute('aria-expanded')==='true'?'false':'true');},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.jt[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'));else if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('jt')){e.preventDefault();e.target.click();}});
 
 /* countdown */
 const today=local();
@@ -300,16 +325,20 @@ else{$('#cd').textContent='✓';$('#cdl').textContent='回憶'}
 const map=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 function dayRoute(x){const qs=[...new Set(x.items.map(r=>r[3]).filter(Boolean))];if(qs.length<2)return '';const u='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(qs[0])+'&destination='+encodeURIComponent(qs[qs.length-1])+(qs.length>2?'&waypoints='+encodeURIComponent(qs.slice(1,-1).join('|')):'');return `<a class="btn btn-primary full" href="${u}">在 Google 地圖看今天整條路線（${qs.length} 個點）</a>`}
 let cur=ls.get('jp27-day',0);if(idx>=0)cur=idx;
+$('#dayview').addEventListener('input',e=>{if(e.target.id==='dnote')ls.set('jp27-note-'+e.target.dataset.d,e.target.value.slice(0,2000));});
+function buildPrint(){$('#printall').innerHTML='<h2>北國冬旅手冊｜列印版</h2>'+DAYS.map((x,i)=>`<section class="pday"><h3>Day ${i+1}　${md(x.d)}（${x.w}）${esc(x.area)}｜${zh(x.title)}</h3>${x.must?`<p><b>要先訂：</b>${zh(x.must.join('；'))}</p>`:''}<ol>${x.items.map(r=>r[1]&&r[1].alt?`<li><b>${r[0]}</b> 二選一：${r[1].alt.map(a=>`${a[0]}）${zh(a[1])}：${zh(a[2])}`).join('／')}</li>`:`<li><b>${r[0]}</b> ${zh(r[1])}${r[2]?`<br><small>${zh(r[2])}</small>`:''}${r[3]?`<br><small>地圖搜尋：${esc(r[3])}</small>`:''}</li>`).join('')}</ol>${(()=>{const n=ls.get('jp27-note-'+x.d,'');return n?`<p><b>筆記：</b>${esc(n)}</p>`:''})()}<div class="pblank">手寫區</div></section>`).join('')}
 function renderDays(){
  $('#days').innerHTML=DAYS.map((x,i)=>`<button type="button" class="card card-interactive card-flat" aria-pressed="${i===cur}" data-i="${i}"><b>Day ${i+1}</b><span class="mute">${md(x.d)}（${x.w}）${x.area}</span></button>`).join('');
  const x=DAYS[cur];
  $('#dayview').innerHTML=`<div class="stack"><article class="card card-flat"><header class="card-header"><h3 class="card-title">${zh(x.title)}</h3></header><div class="card-body"><div class="badges"><span class="badge">${md(x.d)}（${x.w}）</span><span class="badge">${x.area}</span>${x.stay?`<span class="badge">住 ${x.stay}</span>`:(cur===DAYS.length-1?'<span class="badge">晚上回台灣</span>':'')}</div>${x.note?`<p class="small" style="margin:8px 0 0">${x.note}</p>`:''}</div></article>`+
  (x.must?`<div class="alert alert-warning" role="status"><div class="alert-body"><p class="alert-description"><b>要先訂：</b>${zh(x.must.join('；'))}</p></div></div>`:'')+
- `<article class="card"><div class="card-body"><ul class="tl">${x.items.map(r=>r[1]&&r[1].alt?`<li><span class="t">${r[0]}</span><div class="alts"><span class="badge" style="justify-self:start">二選一，看當下狀況</span>${r[1].alt.map(a=>`<div class="opt"><span class="ab">${a[0]}</span><div><b>${zh(a[1])}</b><span class="note">${zh(a[2])}</span><span class="when">適合：${zh(a[3])}</span></div><a class="btn btn-sm" href="${map(a[4])}" aria-label="在地圖上看">地圖</a></div>`).join('')}</div></li>`:`<li><span class="t">${r[0]}</span><span>${zh(r[1])}${r[2]?`<span class="note">${zh(r[2])}</span>`:''}</span>${r[3]?`<a class="btn btn-sm" href="${map(r[3])}" aria-label="在地圖上看">地圖</a>`:'<span></span>'}</li>`).join('')}</ul></div></article>`+dayRoute(x)+'</div>';
+ `<article class="card"><div class="card-body"><ul class="tl">${x.items.map(r=>r[1]&&r[1].alt?`<li><span class="t">${r[0]}</span><div class="alts"><span class="badge" style="justify-self:start">二選一，看當下狀況</span>${r[1].alt.map(a=>`<div class="opt"><span class="ab">${a[0]}</span><div><b>${zh(a[1])}</b><span class="note">${zh(a[2])}</span><span class="when">適合：${zh(a[3])}</span></div><a class="btn btn-sm" href="${map(a[4])}" aria-label="在地圖上看">地圖</a></div>`).join('')}</div></li>`:`<li><span class="t">${r[0]}</span><span>${zh(r[1])}${r[2]?`<span class="note">${zh(r[2])}</span>`:''}</span>${r[3]?`<a class="btn btn-sm" href="${map(r[3])}" aria-label="在地圖上看">地圖</a>`:'<span></span>'}</li>`).join('')}</ul></div></article>`+dayRoute(x)+'<article class="card dnote"><div class="card-body"><label class="small mute" for="dnote"><b>今天的筆記</b></label><textarea id="dnote" rows="3" maxlength="2000" placeholder="只存在這支手機"></textarea></div></article></div>';
  $('#todayhint').textContent=idx>=0?'今天是 Day '+(idx+1):'';
+ const dn=$('#dnote');dn.value=ls.get('jp27-note-'+x.d,'');dn.dataset.d=x.d;
 }
 $('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;ls.set('jp27-day',cur);renderDays();});
 renderDays();
+$('#printbtn').addEventListener('click',()=>{buildPrint();window.print()});
 const act=$('#days button[aria-pressed=true]');if(act)act.scrollIntoView({block:'nearest',inline:'nearest'});
 
 /* chiikawa & booking */
@@ -318,6 +347,12 @@ $('#chii').innerHTML=CHII.map(c=>`<article class="card"><header class="card-head
 $('#phr').innerHTML=PHR.map((p,i)=>`<button type="button" class="card card-interactive card-flat" data-i="${i}"><span class="zhq mute">${p[0]}</span><span class="jpq">${p[1]}</span><span class="ro mute">${p[2]}</span></button>`).join('');
 $('#phr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PHR[+b.dataset.i];$('#ovj').textContent=p[1];$('#ovz').textContent=p[0];$('#ov').classList.add('on');});
 $('#ov').addEventListener('click',()=>$('#ov').classList.remove('on'));
+const sayMsg=m=>{$('#ovmsg').textContent=m};
+if('speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>speechSynthesis.getVoices())}catch(e){}}
+const say=t=>{sayMsg('');if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){sayMsg('這個畫面不支援語音，請用 Safari 或 Chrome 直接開');return}
+ const ss=speechSynthesis;try{if(ss.speaking||ss.pending)ss.cancel()}catch(e){}
+ setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;const v=ss.getVoices().find(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith('ja'));if(v)u.voice=v;let started=false;u.onstart=()=>{started=true};u.onerror=ev=>sayMsg('沒辦法播放（'+(ev.error||'未知原因')+'）');ss.resume();ss.speak(u);setTimeout(()=>{if(!started&&!ss.speaking)sayMsg(ss.getVoices().length?'沒有聲音？檢查靜音鍵、音量，或改用 Safari／Chrome 直接開':'找不到日文語音，請到手機設定加裝日文語音')},1500)}catch(e){sayMsg('沒辦法播放')}},80)};
+$('#ovsay').addEventListener('click',e=>{e.stopPropagation();say($('#ovj').textContent)});
 $('#tnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)document.getElementById(b.dataset.t).scrollIntoView({behavior:'smooth',block:'start'});});
 $('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#cj').value=b.dataset.v;conv();});
 let rate=ls.get('jp27-rate',0.2109);
