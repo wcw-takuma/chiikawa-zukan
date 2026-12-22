@@ -101,6 +101,12 @@ summary{cursor:pointer;min-height:32px}
  #t-phr{grid-column:1/-1}
  .phr{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+.jt{border-bottom:1px dotted currentColor;cursor:pointer;position:relative;border-radius:2px}
+.jt[aria-expanded=true]::after{content:attr(data-tr);position:absolute;left:0;top:calc(100% + 4px);width:max-content;max-width:min(260px,70vw);white-space:normal;background:var(--color-text-strong);color:var(--color-surface-base);font-size:13px;font-weight:500;line-height:1.4;padding:5px 9px;border-radius:8px;z-index:8;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.dnote textarea{width:100%;border:1px solid var(--color-line-divider);border-radius:12px;background:transparent;color:inherit;padding:8px 10px;font:inherit;font-size:15px;margin-top:6px;resize:vertical}
+.taxs{margin:0;padding:0 0 0 22px;display:grid;gap:10px}.taxs li b{display:block;font-size:16px}.taxs li>span{display:block;font-size:14px;color:var(--color-text-muted);margin-top:2px}
+.printonly{display:none}
+@media print{body{padding:0!important;background:#fff;color:#000}.top,.bottom-tabs,main,.big-ov{display:none!important}.printonly{display:block!important}.pday{break-after:page;padding-right:25%;font-size:12pt;line-height:1.5}.pday h3{font-size:16pt;margin:0 0 8px}.pday li{margin:6px 0}.pblank{border-top:1px dashed #999;margin-top:16px;padding-top:4px;color:#999;min-height:120px}.jt{border:0}.jt::after{content:'（' attr(data-tr) '）'}}
 </style>
 </head>
 <body>
@@ -121,7 +127,7 @@ summary{cursor:pointer;min-height:32px}
 
 <main class="wrap">
 <section class="view" id="v-plan" aria-label="行程">
- <div class="sec-h"><h2>每日行程</h2><span class="small mute" id="todayhint"></span></div>
+ <div class="sec-h"><h2>每日行程</h2><span class="btns" style="align-items:center"><span class="small mute" id="todayhint"></span><button class="btn btn-sm" type="button" id="printbtn">列印</button></span></div>
  <div class="days" id="days" role="group" aria-label="選擇哪一天"></div>
  <div id="dayview"></div>
 </section>
@@ -134,7 +140,7 @@ summary{cursor:pointer;min-height:32px}
 
 <section class="view" id="v-tool" aria-label="工具">
  <div class="sec-h"><h2>旅途工具</h2></div>
- <div class="jump" id="tnav"><button type="button" class="btn btn-sm" data-t="t-yen">日圓換台幣</button><button type="button" class="btn btn-sm" data-t="t-wx">天氣穿著</button><button type="button" class="btn btn-sm" data-t="t-phr">常用日文</button><button type="button" class="btn btn-sm" data-t="t-sos">緊急電話</button></div>
+ <div class="jump" id="tnav"><button type="button" class="btn btn-sm" data-t="t-yen">日圓換台幣</button><button type="button" class="btn btn-sm" data-t="t-wx">天氣穿著</button><button type="button" class="btn btn-sm" data-t="t-phr">常用日文</button><button type="button" class="btn btn-sm" data-t="t-ana">停飛應變</button><button type="button" class="btn btn-sm" data-t="t-sos">緊急電話</button></div>
  <div class="stack">
 
  <article class="card tool" id="t-yen">
@@ -160,6 +166,18 @@ summary{cursor:pointer;min-height:32px}
   <div class="card-body phr" id="phr"></div>
  </article>
 
+ <article class="card tool" id="t-ana">
+  <header class="card-header"><h3 class="card-title">2/27 班機停飛怎麼辦</h3><p class="card-description">新千歲下大雪時 ANA 可能延誤或停飛。照順序做，兩個人分頭進行。</p></header>
+  <div class="card-body"><ol class="taxs">
+   <li><b>先看航班狀態</b><span>ANA App 或官網查航班。已託運行李的話，改票後要跟地勤說要領回。</span></li>
+   <li><b>一人用 App 改票、一人排櫃台</b><span>天候造成的停飛或延誤，退票不收取消手續費（ANA 官方）。改搭其他航班用 App 或官網最快，改票規則以 ANA 當天公告為準。</span></li>
+   <li><b>同時先訂住宿</b><span>訂可免費取消的房：機場周邊 → 千歲 → 札幌市區。改票確定後再取消多的。</span></li>
+   <li><b>通知池袋飯店</b><span>打電話說會晚到或延後入住，避免被當成 no-show 取消。</span></li>
+   <li><b>調整 2/28</b><span>樂園門票不能改，盡量趕上 15:20–15:40；來不及就先放棄川越。</span></li>
+   <li><b>費用</b><span>天候原因多出來的住宿、交通費原則上自己付；ANA 若通知你屬於補償對象，再照通知申請。收據都留著。</span></li>
+  </ol></div>
+ </article>
+
  <article class="card tool" id="t-sos">
   <header class="card-header"><h3 class="card-title">緊急電話</h3><p class="card-description">日本打這些號碼，手機直接撥就可以。</p></header>
   <div class="card-body"><dl class="data-list sos">
@@ -169,9 +187,10 @@ summary{cursor:pointer;min-height:32px}
  </article>
  </div>
 </section>
-<div class="big-ov" id="ov" role="dialog" aria-label="放大顯示"><div><div class="jp" id="ovj"></div><div class="zhq" id="ovz"></div><p class="small" style="color:#999;margin-top:28px">點任何地方關閉</p></div></div>
+<div class="big-ov" id="ov" role="dialog" aria-label="放大顯示"><div><div class="jp" id="ovj"></div><div class="zhq" id="ovz"></div><button type="button" class="btn btn-primary" id="ovsay" style="margin-top:18px">🔊 唸出來</button><p class="small" style="color:#999;margin-top:28px">點任何地方關閉</p></div></div>
 </main>
 
+<div id="printall" class="printonly"></div>
 <nav class="bottom-tabs" aria-label="分頁">
  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>行程</a>
  <a href="#chiikawa" data-v="chii"><span class="ico-chii" aria-hidden="true"></span>吉伊卡哇</a>
@@ -285,12 +304,14 @@ const ZH=[['ちいかわもぐもぐ本舗','吉伊卡哇吃吃本舖'],['ちい
 const ZRE=new RegExp(ZH.map(z=>z[0].replace(/[.*+?^${}()|[\]\\!]/g,'\\$&')).sort((a,b)=>b.length-a.length).join('|'),'g');
 const ZM=Object.fromEntries(ZH);
 const ZT=new RegExp(ZRE.source);
-const zh=t=>String(t).split(/([，；。、→｜：:（）()／\/])/).map(g=>{if(!ZT.test(g))return g;const tr=g.replace(ZRE,m=>ZM[m]).replace(/^[＋\s]+|[＋\s]+$/g,'');return g.replace(/\s+$/,'')+'<span class="zh">（'+tr+'）</span>'+(/\s$/.test(g)?' ':'')}).join('');
+const zh=t=>String(t).split(/([，；。、→｜：:（）()／\/])/).map(g=>{if(!ZT.test(g))return g;const tr=g.replace(ZRE,m=>ZM[m]).replace(/^[＋\s]+|[＋\s]+$/g,'');return '<span class="jt" tabindex="0" role="button" aria-expanded="false" data-tr="'+esc(tr)+'">'+g.replace(/\s+$/,'')+'</span>'+(/\s$/.test(g)?' ':'')}).join('');
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const local=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 const md=s=>{const [,m,d]=s.split('-');return (+m)+'/'+(+d)};
+document.addEventListener('click',e=>{const j=e.target.closest('.jt');document.querySelectorAll('.jt[aria-expanded=true]').forEach(x=>{if(x!==j)x.setAttribute('aria-expanded','false')});if(!j)return;e.preventDefault();e.stopPropagation();j.setAttribute('aria-expanded',j.getAttribute('aria-expanded')==='true'?'false':'true');},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.jt[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'));else if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('jt')){e.preventDefault();e.target.click();}});
 
 /* countdown */
 const today=local();
@@ -304,16 +325,20 @@ else{$('#cd').textContent='✓';$('#cdl').textContent='回憶'}
 const map=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 function dayRoute(x){const qs=[...new Set(x.items.map(r=>r[3]).filter(Boolean))];if(qs.length<2)return '';const u='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(qs[0])+'&destination='+encodeURIComponent(qs[qs.length-1])+(qs.length>2?'&waypoints='+encodeURIComponent(qs.slice(1,-1).join('|')):'');return `<a class="btn btn-primary full" href="${u}">在 Google 地圖看今天整條路線（${qs.length} 個點）</a>`}
 let cur=ls.get('jp27-day',0);if(idx>=0)cur=idx;
+$('#dayview').addEventListener('input',e=>{if(e.target.id==='dnote')ls.set('jp27-note-'+e.target.dataset.d,e.target.value.slice(0,2000));});
+function buildPrint(){$('#printall').innerHTML='<h2>北國冬旅手冊｜列印版</h2>'+DAYS.map((x,i)=>`<section class="pday"><h3>Day ${i+1}　${md(x.d)}（${x.w}）${esc(x.area)}｜${zh(x.title)}</h3>${x.must?`<p><b>要先訂：</b>${zh(x.must.join('；'))}</p>`:''}<ol>${x.items.map(r=>r[1]&&r[1].alt?`<li><b>${r[0]}</b> 二選一：${r[1].alt.map(a=>`${a[0]}）${zh(a[1])}：${zh(a[2])}`).join('／')}</li>`:`<li><b>${r[0]}</b> ${zh(r[1])}${r[2]?`<br><small>${zh(r[2])}</small>`:''}${r[3]?`<br><small>地圖搜尋：${esc(r[3])}</small>`:''}</li>`).join('')}</ol>${(()=>{const n=ls.get('jp27-note-'+x.d,'');return n?`<p><b>筆記：</b>${esc(n)}</p>`:''})()}<div class="pblank">手寫區</div></section>`).join('')}
 function renderDays(){
  $('#days').innerHTML=DAYS.map((x,i)=>`<button type="button" class="card card-interactive card-flat" aria-pressed="${i===cur}" data-i="${i}"><b>Day ${i+1}</b><span class="mute">${md(x.d)}（${x.w}）${x.area}</span></button>`).join('');
  const x=DAYS[cur];
  $('#dayview').innerHTML=`<div class="stack"><article class="card card-flat"><header class="card-header"><h3 class="card-title">${zh(x.title)}</h3></header><div class="card-body"><div class="badges"><span class="badge">${md(x.d)}（${x.w}）</span><span class="badge">${x.area}</span>${x.stay?`<span class="badge">住 ${x.stay}</span>`:(cur===DAYS.length-1?'<span class="badge">晚上回台灣</span>':'')}</div>${x.note?`<p class="small" style="margin:8px 0 0">${x.note}</p>`:''}</div></article>`+
  (x.must?`<div class="alert alert-warning" role="status"><div class="alert-body"><p class="alert-description"><b>要先訂：</b>${zh(x.must.join('；'))}</p></div></div>`:'')+
- `<article class="card"><div class="card-body"><ul class="tl">${x.items.map(r=>r[1]&&r[1].alt?`<li><span class="t">${r[0]}</span><div class="alts"><span class="badge" style="justify-self:start">二選一，看當下狀況</span>${r[1].alt.map(a=>`<div class="opt"><span class="ab">${a[0]}</span><div><b>${zh(a[1])}</b><span class="note">${zh(a[2])}</span><span class="when">適合：${zh(a[3])}</span></div><a class="btn btn-sm" href="${map(a[4])}" aria-label="在地圖上看">地圖</a></div>`).join('')}</div></li>`:`<li><span class="t">${r[0]}</span><span>${zh(r[1])}${r[2]?`<span class="note">${zh(r[2])}</span>`:''}</span>${r[3]?`<a class="btn btn-sm" href="${map(r[3])}" aria-label="在地圖上看">地圖</a>`:'<span></span>'}</li>`).join('')}</ul></div></article>`+dayRoute(x)+'</div>';
+ `<article class="card"><div class="card-body"><ul class="tl">${x.items.map(r=>r[1]&&r[1].alt?`<li><span class="t">${r[0]}</span><div class="alts"><span class="badge" style="justify-self:start">二選一，看當下狀況</span>${r[1].alt.map(a=>`<div class="opt"><span class="ab">${a[0]}</span><div><b>${zh(a[1])}</b><span class="note">${zh(a[2])}</span><span class="when">適合：${zh(a[3])}</span></div><a class="btn btn-sm" href="${map(a[4])}" aria-label="在地圖上看">地圖</a></div>`).join('')}</div></li>`:`<li><span class="t">${r[0]}</span><span>${zh(r[1])}${r[2]?`<span class="note">${zh(r[2])}</span>`:''}</span>${r[3]?`<a class="btn btn-sm" href="${map(r[3])}" aria-label="在地圖上看">地圖</a>`:'<span></span>'}</li>`).join('')}</ul></div></article>`+dayRoute(x)+'<article class="card dnote"><div class="card-body"><label class="small mute" for="dnote"><b>今天的筆記</b></label><textarea id="dnote" rows="3" maxlength="2000" placeholder="只存在這支手機"></textarea></div></article></div>';
  $('#todayhint').textContent=idx>=0?'今天是 Day '+(idx+1):'';
+ const dn=$('#dnote');dn.value=ls.get('jp27-note-'+x.d,'');dn.dataset.d=x.d;
 }
 $('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;ls.set('jp27-day',cur);renderDays();});
 renderDays();
+$('#printbtn').addEventListener('click',()=>{buildPrint();window.print()});
 const act=$('#days button[aria-pressed=true]');if(act)act.scrollIntoView({block:'nearest',inline:'nearest'});
 
 /* chiikawa & booking */
@@ -322,6 +347,9 @@ $('#chii').innerHTML=CHII.map(c=>`<article class="card"><header class="card-head
 $('#phr').innerHTML=PHR.map((p,i)=>`<button type="button" class="card card-interactive card-flat" data-i="${i}"><span class="zhq mute">${p[0]}</span><span class="jpq">${p[1]}</span><span class="ro mute">${p[2]}</span></button>`).join('');
 $('#phr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PHR[+b.dataset.i];$('#ovj').textContent=p[1];$('#ovz').textContent=p[0];$('#ov').classList.add('on');});
 $('#ov').addEventListener('click',()=>$('#ov').classList.remove('on'));
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.replace('_','-').startsWith('ja'));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+if(!('speechSynthesis' in window))$('#ovsay').hidden=true;
+$('#ovsay').addEventListener('click',e=>{e.stopPropagation();say($('#ovj').textContent)});
 $('#tnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)document.getElementById(b.dataset.t).scrollIntoView({behavior:'smooth',block:'start'});});
 $('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#cj').value=b.dataset.v;conv();});
 let rate=ls.get('jp27-rate',0.2109);
