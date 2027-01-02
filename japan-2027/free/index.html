@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空檔選項</title>
+<meta name="claude:search" content="日本冬季旅行的空檔選項清單。選一個時段，直接列出那段時間能去的地方，分成看動物、逛逛、吃東西、休息。每個選項有營業時間、票價、怎麼去和官網連結，來不及去的會收起來。外觀是深藍車票頁首配紅色重點。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--blue:light-dark(#23406b,#1d3a63);--red:#d2452f;--redtx:light-dark(#b23420,#ff9a86);--bg:light-dark(#fff,#12161d);--card:light-dark(#fff,#1b212b);--ink:light-dark(#18202c,#eef2f7);--mute:light-dark(#566273,#a9b4c2);--line:light-dark(#d3dae3,#38424f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Zen Maru Gothic","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.2;text-wrap:balance}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+a{color:inherit}
+button,.b,select{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+.b{display:inline-flex;align-items:center;text-decoration:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top{background:var(--blue);color:#fff;padding:18px 0 22px}
+.top a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+.top h1{font-size:clamp(32px,8vw,46px)}
+.top p{margin-top:6px;opacity:.9}
+.slots{display:flex;gap:8px;overflow-x:auto;padding:16px 16px 10px;margin:0 -16px;scrollbar-width:none}
+.slots::-webkit-scrollbar{display:none}
+.slots button{flex:none;text-align:left;line-height:1.3;padding:8px 14px}
+.slots b{display:block}.slots span{font-size:13px;color:var(--mute)}
+[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.slots [aria-pressed=true] span{color:#d9e3f0}
+.info{border-left:0;padding:4px 0 14px}
+.info .fix{color:var(--redtx);font-weight:700;margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.time{margin-bottom:12px}
+.time label{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#msg{min-height:1.55em;color:var(--mute);font-size:15px}
+.grp h2{font-size:22px;margin:22px 0 10px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:12px;align-items:start}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.c.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.hd{display:grid;grid-template-columns:92px minmax(0,1fr)}
+.c svg.pic{display:block;width:100%;height:100%;min-height:96px}
+.in{padding:12px 14px}
+.in h3{font-size:19px}.jp{font-size:13px;color:var(--mute)}
+.key{font-size:15px;margin-top:4px}
+.key b{white-space:nowrap}
+.more{padding:0 14px 14px;display:grid;gap:8px}
+.c summary{padding:0 14px;font-size:15px;border-top:1px solid var(--line)}
+dl{margin:0;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:3px 8px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.c>.warn{padding:0 14px 10px}
+.warn{color:var(--redtx);font-size:15px;font-weight:700}
+.note{font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 12px}
+.go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;flex:1}
+.pick{background:var(--blue);color:#fff;border-radius:14px;padding:14px 16px;margin:8px 0 14px}
+.pick h2{font-size:22px;margin:2px 0 10px}
+.pick .b,.pick button{background:#fff;color:#18202c;border-color:#fff}
+.pick button{background:transparent;color:#fff}
+.all{border-top:1px solid var(--line);padding:8px 0 40px;margin-top:10px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.src{font-size:14px;color:var(--mute);padding:20px 0 6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a href="https://wcw-takuma.github.io/chiikawa-zukan/japan-2027/">‹ 回北國冬旅手冊</a>
+ <h1>空檔選項</h1>
+ <p>選一個時段，看有哪些地方能去，挑喜歡的就好。</p>
+</div></header>
+<main class="wrap">
+ <div class="slots" id="slots" role="group" aria-label="選擇空檔"></div>
+ <div class="info" id="info"></div>
+ <div class="time"><label for="tm">幾點開始 <select id="tm"></select><span class="jp" id="tmh"></span></label></div>
+ <p id="msg" role="status"></p>
+ <div id="pick"></div>
+ <div id="list"></div>
+ <p class="src">營業時間和票價是 2026/12/29 查的，出發前再點官網看一次。「玩多久」是估計。</p>
+ <details class="all" id="late"><summary id="lates"></summary><div class="items" id="latel"></div></details>
+</main>
+<script>
+{
+const T=(h,m=0)=>h*60+m;
+/* 空檔：from/to 是日本時間；hard＝結束時間一定要守 */
+const SLOTS=[
+{id:'n22',d:'2027-02-22',w:'一',n:'晚上',ar:'札幌',from:T(18),to:T(23),after:'薄野吃完湯咖哩',fix:'前一晚幾乎沒睡，選一個就好，早點回去睡。'},
+{id:'a23',d:'2027-02-23',w:'二',n:'下午',ar:'札幌',from:T(13),to:T(17,30),after:'逛完二条市場',fix:'國定假日人比較多。晚餐是味噌拉麵。'},
+{id:'n23',d:'2027-02-23',w:'二',n:'晚上',ar:'札幌',from:T(19),to:T(23),after:'吃完味噌拉麵',fix:'隔天早上要去白色戀人公園。'},
+{id:'a24',d:'2027-02-24',w:'三',n:'下午',ar:'札幌',from:T(13),to:T(16),hard:1,after:'吃完味の三平',fix:'日本 16:30（臺灣 15:30）到啤酒博物館，18:15（臺灣 17:15）啤酒園已訂位。'},
+{id:'n25',d:'2027-02-25',w:'四',n:'晚上',ar:'札幌',from:T(20,10),to:T(23),after:'下山、搶完券',fix:'日本 20:00（臺灣 19:00）先用 LINE 搶小樽雞蛋糕券，搶完再出門。'},
+{id:'n26',d:'2027-02-26',w:'五',n:'晚上',ar:'札幌',from:T(19,30),to:T(23),after:'從小樽回來',fix:'隔天要飛東京，記得先整理行李。'},
+{id:'n27',d:'2027-02-27',w:'六',n:'晚上',ar:'池袋',from:T(20,10),to:T(23),after:'吃完晚餐、搶完券',fix:'日本 20:00（臺灣 19:00）先用 LINE 搶川越店入店券，搶完再出門。'},
+{id:'n28',d:'2027-02-28',w:'日',n:'晚上',ar:'池袋',from:T(17,30),to:T(23),after:'逛完吉伊卡哇樂園',fix:'晚餐在池袋東口吃拉麵，先逛或先吃都可以。'},
+{id:'n01',d:'2027-03-01',w:'一',n:'晚上',ar:'新宿',from:T(18,30),to:T(23),after:'逛完新宿',fix:'晚餐在思い出横丁，先逛或先吃都可以。'},
+{id:'a02',d:'2027-03-02',w:'二',n:'下午',ar:'東京',from:T(13,30),to:T(17,30),hard:1,after:'吃完築地',fix:'東京車站的吉伊卡哇專賣店照去，晚餐到月島吃文字燒。'},
+{id:'n02',d:'2027-03-02',w:'二',n:'晚上',ar:'東京',from:T(19,30),to:T(23),after:'吃完月島文字燒',fix:'隔天要回家，記得先整理行李。'},
+{id:'m03',d:'2027-03-03',w:'三',n:'中午',ar:'池袋',from:T(11),to:T(12,45),hard:1,after:'退房、寄好行李',fix:'日本 12:45（臺灣 11:45）前回飯店拿行李，13:15（臺灣 12:15）巴士去成田。'}
+];
+const GROUPS=[['zoo','看動物'],['walk','逛逛、看風景'],['eat','吃東西'],['rest','休息、放鬆']];
+/* h＝[開門, 最後入場, 關門]；by＝特定空檔的時間。min＝至少要留幾分鐘 */
+const CARDS=[
+{id:'aoao',n:'AOAO SAPPORO 看企鵝',jp:'AOAO SAPPORO',g:'peng',m:['zoo','rest'],h:[T(10),T(21),T(22)],p:'大人 ¥2,200',min:50,dur:'1–1.5 小時',way:'地鐵大通站，狸小路旁的 moyuk SAPPORO 4–6F',t:'市區大樓裡的水族館，都在室內，當天再買票就好。',u:'https://aoao-sapporo.blue/guide/',s:['n22','a23','n23','a24','n25','n26']},
+{id:'tv',n:'札幌電視塔',jp:'さっぽろテレビ塔',g:'tower',m:['walk'],h:[T(9),T(21,50),T(22)],p:'大人 ¥1,200',min:30,dur:'約 40 分',way:'地鐵大通站，在大通公園東邊',t:'從上面看整條大通公園。',u:'https://www.tv-tower.co.jp/pricetime.html',s:['n22','a23','n23','a24','n25','n26']},
+{id:'t38',n:'JR 塔展望室 T38',jp:'JRタワー展望室 T38',g:'night',m:['walk','rest'],h:[T(10),T(21,30),T(22)],p:'大人 ¥740',min:30,dur:'約 40 分',way:'JR 札幌站上面的 JR 塔 38 樓',t:'在車站裡，下雪也不用走到外面。',u:'https://www.jr-tower.com/t38',s:['n22','n23','a24','n25','n26']},
+{id:'brick',n:'紅磚廳舍',jp:'北海道庁旧本庁舎 赤れんが庁舎',g:'brick',m:['walk'],h:[T(8,45),T(20,30),T(21)],p:'大人 ¥300',min:30,dur:'約 45 分',way:'JR 札幌站或地鐵大通站，走路可到',t:'百年紅磚建築，晚上的點燈到 2/28。',u:'https://www.hokkaido-redbrick.jp/',s:['n22','a23','n23','a24','n25','n26']},
+{id:'clock',n:'札幌時計台',jp:'札幌市時計台',g:'brick',m:['walk'],h:[T(8,45),T(17),T(17,10)],p:'大人 ¥350',min:20,dur:'約 30 分',way:'地鐵大通站，走路可到',t:'不想進去的話，在外面拍照就好。',u:'https://sapporoshi-tokeidai.jp/',s:['a23','a24']},
+{id:'noria',n:'nORIA 屋頂摩天輪',jp:'ノルベサ 観覧車 nORIA',g:'wheel',m:['walk','rest'],h:[T(11),T(22,50),T(23)],by:{n22:[T(11),T(24,50),T(25)],n26:[T(11),T(24,50),T(25)]},p:'大人 ¥1,000，坐兩圈 ¥1,100',min:10,dur:'約 20 分',way:'地鐵すすきの站，nORBESA 頂樓',t:'坐著看薄野夜景。有時會停機檢查，2 月的日期還沒公告。',u:'https://www.norbesa.jp/noria/',s:['n22','a23','n23','a24','n25','n26']},
+{id:'onsen',n:'薄野天然溫泉 湯香鄉',jp:'すすきの天然温泉 湯香郷 ジャスマックプラザ',g:'spa',m:['rest'],h:[T(10),T(23),T(24)],p:'大人 ¥2,750',min:60,dur:'1.5–2 小時',way:'薄野和飯店中間的 Jasmac Plaza 飯店裡',t:'浴衣和毛巾在 3 樓櫃台拿。有刺青的話，官網沒寫能不能進，先問。',u:'https://www.jasmacplaza.jp/onsen/',s:['n22','a23','n23','n25','n26']},
+{id:'pal',n:'夜聖代 Parfaiteria PaL',jp:'夜パフェ専門店 Parfaiteria PaL 札幌',g:'parf',m:['eat'],h:[T(18),T(23,30),T(24)],by:{n22:[T(18),T(25,30),T(26)],n26:[T(18),T(25,30),T(26)]},p:'價格看當天菜單',min:30,dur:'約 1 小時，不含排隊',way:'地鐵すすきの站，南4西2 的 6 樓',t:'不能訂位。',u:'https://yoru-parfait-gaku.com/parfait/shop-info',s:['n22','n23','n25','n26']},
+{id:'mil',n:'夜聖代 Parfaiteria miL',jp:'Parfaiteria miL 札幌 狸小路',g:'parf',m:['eat'],h:[T(18),T(23,30),T(24)],by:{n22:[T(18),T(25,30),T(26)],n26:[T(18),T(25,30),T(26)]},p:'價格看當天菜單',min:30,dur:'約 1 小時',way:'狸小路旁，南3西5 的地下 1 樓',t:'可以訂位，但有限制；直接去也行。',u:'https://yoru-parfait-gaku.com/parfait/shop-info',s:['n22','n23','n25','n26']},
+{id:'nana',n:'夜聖代 ななかま堂',jp:'夜パフェ専門店 ななかま堂 札幌',g:'parf',m:['eat'],h:[T(18),T(23,30),T(24)],by:{n22:[T(18),T(25,30),T(26)],n26:[T(18),T(25,30),T(26)]},p:'價格看當天菜單',min:30,dur:'約 1 小時，不含排隊',way:'地鐵すすきの站，南4西5 的 2 樓',t:'不能訂位。',u:'https://yoru-parfait-gaku.com/parfait/shop-info',s:['n22','n23','n25','n26']},
+{id:'ramen',n:'元祖札幌拉麵橫丁',jp:'元祖さっぽろラーメン横丁',g:'bowl',m:['eat'],h:[T(11),T(22),T(24)],p:'價格各店不同',min:40,dur:'約 1 小時',way:'地鐵すすきの站，南5西3',t:'17 家拉麵店擠在一條小巷，每家的時間和公休不同，很多家開到半夜。',u:'https://www.ganso-yokocho.com/guide/',s:['n22','n25','n26']},
+{id:'factory',n:'札幌工廠 Sapporo Factory',jp:'サッポロファクトリー',g:'shop',m:['walk','eat'],h:[T(10),T(19,30),T(20)],p:'免門票',min:60,dur:'約 1.5 小時',way:'地鐵東西線バスセンター前站',t:'舊啤酒廠改的購物中心，都在室內。餐廳是日本 11:00–22:00（臺灣 10:00–21:00）。',u:'https://sapporofactory.jp/',s:['a23','a24']},
+{id:'daimaru',n:'大丸札幌：吉伊卡哇麵包快閃',jp:'大丸札幌店',g:'bread',m:['eat','walk'],h:[T(10),T(19,30),T(20)],p:'免門票',min:30,dur:'約 1 小時，不含排隊',way:'JR 札幌站直通，快閃店在 3F',t:'8F 還有寶可夢中心，時間請看現場。',warn:'2 月下旬的入場方式還沒公告，可能要數位號碼牌。',u:'https://chiikawabakery.jp/information-popup_sapporo/',s:['a23','a24','n26']},
+{id:'rokka',n:'六花亭札幌本店 喝下午茶',jp:'六花亭 札幌本店',g:'bread',m:['eat','rest'],h:[T(10,30),T(15,30),T(16,30)],p:'價格看當天菜單',min:40,dur:'約 1 小時',way:'JR 札幌站，北4西6',t:'這是喫茶室的時間，最後點餐日本 16:00（臺灣 15:00）；1 樓店面開到日本 17:30（臺灣 16:30）。',u:'https://www.rokkatei.co.jp/facilities/',s:['a23']},
+{id:'hohei',n:'豐平館',jp:'豊平館 札幌',g:'brick',m:['walk','rest'],h:[T(9),T(16,30),T(17)],p:'大人 ¥350',min:30,dur:'約 40 分',way:'在飯店旁邊的中島公園裡',t:'明治時代的藍白洋樓，看完就能回飯店睡。',u:'https://www.s-hoheikan.jp/',s:['a23']},
+{id:'tanuki',n:'狸小路隨便逛',jp:'狸小路商店街',g:'shop',m:['walk','eat'],h:[0,T(24),T(27)],anytime:'商店街隨時能走，各店時間不同',p:'免費',min:20,dur:'想逛多久都行',way:'地鐵大通站和すすきの站中間',t:'有屋頂，下雪也好走，可以補藥妝和零食。',s:['n22','a23','n23','a24','n25','n26']},
+{id:'bedS',n:'回飯店睡覺',jp:'ベッセルイン札幌中島公園',g:'bed',m:['rest'],h:[0,T(27),T(30)],anytime:'隨時',p:'免費',min:0,dur:'睡飽為止',way:'地鐵中島公園站 2 號出口，走 1 分',t:'累了就直接休息。',s:['n22','a23','n23','n25','n26']},
+
+{id:'s60',n:'陽光 60 展望台',jp:'サンシャイン60展望台 てんぼうパーク',g:'night',m:['walk','rest'],h:[T(11),T(20,30),T(21)],p:'大人 ¥700',by2:{n27:{p:'大人 ¥900',warn:'六日要先在官網拿指定時段的整理券。'},n28:{p:'大人 ¥900',warn:'六日要先在官網拿指定時段的整理券。'}},min:30,dur:'約 45 分',way:'飯店旁邊，陽光 60 大樓',t:'像公園一樣可以坐著看夜景。',u:'https://sunshinecity.jp/observatory/ticket/',s:['n27','n28','n01','m03']},
+{id:'aqua',n:'陽光水族館 看企鵝',jp:'サンシャイン水族館',g:'peng',m:['zoo','walk'],h:[T(10),T(17,30),T(18)],p:'大人 ¥2,600–3,200，依日期不同',min:60,dur:'1–1.5 小時',way:'飯店旁邊，陽光城頂樓',t:'最後一天剛好能去，看完直接回飯店拿行李。',u:'https://sunshinecity.jp/aquarium/ticket/',s:['m03']},
+{id:'poke',n:'寶可夢中心 Mega Tokyo',jp:'ポケモンセンターメガトウキョー',g:'shop',m:['walk'],h:[T(10),T(19,30),T(20)],p:'免門票',min:30,dur:'約 45 分',way:'陽光城アルパ 2F',t:'旁邊還有皮卡丘甜點店。',u:'https://www.pokemon.co.jp/shop/pokecen/megatokyo/',s:['n28','m03']},
+{id:'bnam',n:'萬代南夢宮 Cross Store 轉蛋',jp:'バンダイナムコ Cross Store 東京',g:'gacha',m:['walk'],h:[T(10),T(20,30),T(21)],p:'免門票',min:30,dur:'約 45 分',way:'陽光城裡',t:'有很多轉蛋機可以抽。',u:'https://sunshinecity.jp/information/opening_hour.html',s:['n27','n28','m03']},
+{id:'namja',n:'NAMJATOWN 南夢宮樂園',jp:'ナンジャタウン',g:'gacha',m:['walk','eat'],h:[T(10),T(19,30),T(20)],p:'看官網，查時頁面沒顯示金額',min:60,dur:'約 1.5 小時',way:'陽光城裡',t:'室內樂園，有很多種餃子。兩個官網寫的關門時間不同，這裡用比較早的。',u:'https://bandainamco-am.co.jp/tp/namja/',s:['n28']},
+{id:'manten',n:'星象館 滿天',jp:'コニカミノルタプラネタリウム満天 in Sunshine City',g:'star',m:['rest'],h:[T(11),T(19,45),T(21)],p:'依節目不同，看官網',min:50,dur:'約 1 小時',way:'陽光城，水族館旁邊',t:'躺著看星星，最後一場日本 20:00（臺灣 19:00）。',u:'https://planetarium.konicaminolta.jp/manten/',s:['n28']},
+{id:'animate',n:'animate 池袋本店',jp:'アニメイト池袋本店',g:'shop',m:['walk'],h:[T(10),T(20,30),T(21)],p:'免門票',min:30,dur:'約 1 小時',way:'池袋站東口，往陽光城的路上',t:'整棟都是動漫周邊。',u:'https://www.animate.co.jp/shop/ikebukuro/',s:['n27','n28','n01','m03']},
+{id:'alpa',n:'陽光城 吃飯逛街',jp:'サンシャインシティ 専門店街アルパ',g:'bowl',m:['eat','walk'],h:[T(11),T(21),T(22)],p:'免門票',min:45,dur:'約 1 小時',way:'飯店樓下就到',t:'這是餐廳的時間；商店是日本 10:00–20:00（臺灣 09:00–19:00）。',u:'https://sunshinecity.jp/information/opening_hour.html',s:['n27','n28','m03']},
+{id:'momo',n:'夜聖代 モモブクロ',jp:'夜パフェ専門店 モモブクロ 池袋',g:'parf',m:['eat'],h:[T(17),T(23,30),T(24)],by:{n27:[T(15),T(24,30),T(25)],n28:[T(15),T(23,30),T(24)]},p:'價格看當天菜單',min:30,dur:'約 1 小時',way:'池袋站西口，西池袋 1 丁目地下 1 樓',t:'和札幌的 PaL 是同一家，可以訂位到日本 19:00（臺灣 18:00）。',u:'https://yoru-parfait-gaku.com/parfait/shop-info',s:['n27','n28','n01']},
+{id:'tocho',n:'東京都廳展望室',jp:'東京都庁 南展望室',g:'night',m:['walk','rest'],h:[T(9,30),T(21,30),T(22)],p:'免費',min:30,dur:'約 45 分，不含排隊',way:'新宿站西口走過去，或大江戶線都庁前站',t:'45 樓看東京夜景。晚上只有南展望室開，3/1 正常開放。',u:'https://www.zaimu.metro.tokyo.lg.jp/tochousha/goannai/tenbou',s:['n01']},
+{id:'sky',n:'SHIBUYA SKY 夜景',jp:'SHIBUYA SKY',g:'night',m:['walk'],h:[T(10),T(21,20),T(22,30)],p:'大人網路票 ¥3,400（日本 15:00 後）',min:60,dur:'約 1.5 小時',way:'JR 澀谷站直通',t:'天氣不好時頂樓可能不開。',warn:'常常賣完，去之前先看官網還有沒有票。',u:'https://www.shibuya-scramble-square.com/sky/ticket/',s:['n01']},
+{id:'kabuki',n:'歌舞伎町看哥吉拉',jp:'東急歌舞伎町タワー',g:'shop',m:['walk','eat'],h:[0,T(24),T(27)],anytime:'街上隨時能走，塔裡各店時間不同',p:'免費',min:20,dur:'約 1 小時',way:'JR 新宿站東口，走到底是東急歌舞伎町塔',t:'霓虹燈很好拍。路上拉客的不要理。',u:'https://www.tokyu-kabukicho-tower.jp/',s:['n01']},
+{id:'bel',n:'夜聖代 beL 新宿三丁目',jp:'Parfaiteria beL 新宿三丁目',g:'parf',m:['eat','rest'],h:[T(17),T(23,30),T(24)],p:'價格看當天菜單',min:30,dur:'約 1 小時',way:'新宿三丁目站，クロスビル 4 樓',t:'可以訂位到日本 19:00（臺灣 18:00）。',u:'https://yoru-parfait-gaku.com/parfait/shop-info',s:['n01']},
+{id:'kitte',n:'KITTE 丸之內',jp:'KITTE丸の内',g:'brick',m:['walk','rest','eat'],h:[T(11),T(19,30),T(20)],p:'免門票',min:30,dur:'約 1 小時',way:'東京車站丸之內南口對面',t:'舊郵局改的商場，屋頂花園能看東京車站。餐廳開到日本 22:00（臺灣 21:00）。',u:'https://marunouchi.jp-kitte.jp/guide/',s:['a02']},
+{id:'koukyo',n:'皇居東御苑',jp:'皇居東御苑',g:'park',m:['walk'],h:[T(9),T(16,30),T(17)],p:'免費，不用預約',min:45,dur:'約 1 小時',way:'地鐵大手町站，東京車站走路也能到',t:'江戶城遺跡和庭園，週一、五休，3/2 週二有開。',u:'https://www.kunaicho.go.jp/event/higashigyoen/higashigyoen.html',s:['a02']},
+{id:'itoya',n:'銀座伊東屋 文具店',jp:'銀座 伊東屋 本店',g:'shop',m:['walk'],h:[T(10),T(19,30),T(20)],p:'免門票',min:30,dur:'約 1 小時',way:'地鐵銀座一丁目站或銀座站',t:'整棟都是文具，逛完搭有樂町線去月島很順。',u:'https://www.ito-ya.co.jp/ginza/',s:['a02']},
+{id:'g6',n:'GINZA SIX 屋頂花園',jp:'GINZA SIX',g:'park',m:['rest','walk'],h:[T(7),T(22,30),T(23)],p:'免費',min:20,dur:'約 30 分',way:'地鐵銀座站',t:'商店是日本 10:30–20:30（臺灣 09:30–19:30）。天氣不好花園可能關。',u:'https://ginza6.tokyo/hours/',s:['a02','n02']},
+{id:'sumida',n:'墨田水族館 看企鵝',jp:'すみだ水族館',g:'peng',m:['zoo','rest'],h:[T(10),T(19),T(20)],p:'大人 ¥2,500',min:60,dur:'1.5 小時',way:'晴空塔城裡，押上站或とうきょうスカイツリー站',t:'離淺草比較近。早上就想去的話，淺草逛完直接過去，築地跳過。',u:'https://www.sumida-aquarium.com/index.html',s:['a02']},
+{id:'ashi',n:'豐洲千客萬來 免費泡腳',jp:'豊洲 千客万来 足湯庭園',g:'spa',m:['rest'],h:[T(9),T(21,30),T(22)],p:'免費',min:30,dur:'約 45 分，不含交通',way:'月島搭有樂町線一站到豐洲，轉百合海鷗號到市場前站',t:'8 樓的足湯庭園，邊泡腳邊看夜景。記得帶毛巾。',u:'https://www.toyosu-senkyakubanrai.jp/',s:['n02']},
+{id:'manyo',n:'東京豐洲 萬葉俱樂部 泡湯',jp:'東京豊洲 万葉倶楽部',g:'spa',m:['rest'],h:[0,T(25),T(27)],anytime:'24 小時營業；深夜 3 點後要加錢',p:'大人 ¥3,850，另加入湯稅 ¥150',min:120,dur:'2–3 小時',way:'月島搭有樂町線一站到豐洲，轉百合海鷗號到市場前站',t:'留意回池袋的末班車。',u:'https://tokyo-toyosu.manyo.co.jp/price/',s:['n02']},
+{id:'akiba',n:'秋葉原 Yodobashi',jp:'ヨドバシカメラ マルチメディアAkiba',g:'gacha',m:['walk','eat'],h:[T(9,30),T(21,30),T(22)],p:'免門票',min:30,dur:'約 1 小時',way:'JR 秋葉原站旁',t:'玩具、公仔、電器一次逛完。8 樓餐廳開到日本 23:00（臺灣 22:00）。',u:'https://www.yodobashi-akiba.com/information/index.html',s:['n02']},
+{id:'bedT',n:'回飯店睡覺',jp:'サンシャインシティプリンスホテル',g:'bed',m:['rest'],h:[0,T(27),T(30)],anytime:'隨時',p:'免費',min:0,dur:'睡飽為止',way:'池袋站東口，或有樂町線東池袋站',t:'累了就直接休息。',s:['n27','n28','n01','n02']}
+];
+/* 官網沒寫最後入場時間的，用「建議幾點前到」 */
+const EST=new Set('factory daimaru rokka ramen poke bnam animate alpa kitte itoya g6 ashi manten akiba'.split(' '));
+/* 插圖：底色＋簡單圖形 */
+const P={
+peng:['#bfe0ee','<path d="M0 78h200v34H0z" fill="#fff"/><g><ellipse cx="100" cy="66" rx="27" ry="38" fill="#23344d"/><ellipse cx="100" cy="74" rx="18" ry="28" fill="#fff"/><circle cx="91" cy="44" r="7" fill="#fff"/><circle cx="109" cy="44" r="7" fill="#fff"/><circle cx="92" cy="45" r="3"/><circle cx="108" cy="45" r="3"/><path d="M94 52h12l-6 8z" fill="#f2a33a"/><path d="M82 103h14v5H82zM104 103h14v5h-14z" fill="#f2a33a"/></g><g transform="translate(62 38) scale(.62)"><ellipse cx="0" cy="66" rx="27" ry="38" fill="#7d8ea3"/><ellipse cx="0" cy="74" rx="18" ry="28" fill="#fff"/><circle cx="-7" cy="46" r="3"/><circle cx="7" cy="46" r="3"/><path d="M-5 52H5l-5 8z" fill="#f2a33a"/></g>'],
+tower:['#f3c9b8','<path d="M0 92h200v20H0z" fill="#fff"/><path d="M92 30 72 104h10l18-60 18 60h10l-20-74z" fill="#d2452f"/><path d="M84 66h32v5H84zM79 84h42v5H79z" fill="#a83321"/><path d="M84 44h32v14H84z" fill="#23406b"/><path d="M88 34h24v10H88zM99 8h3v26h-3z" fill="#d2452f"/><path d="M90 48h20v5H90z" fill="#ffe08a"/>'],
+night:['#1d2f55','<circle cx="158" cy="24" r="10" fill="#ffe9ae"/><path d="M0 70h26V52h22v28h20V40h24v44h18V60h28v18h20V46h20v26h22v40H0z" fill="#0f1b36"/><g fill="#ffd76b"><path d="M8 78h5v5H8zM30 60h5v5h-5zM38 72h5v5h-5zM74 50h5v5h-5zM82 64h5v5h-5zM74 80h5v5h-5zM116 68h5v5h-5zM126 82h5v5h-5zM164 56h5v5h-5zM172 72h5v5h-5zM186 86h5v5h-5zM52 90h5v5h-5zM98 92h5v5h-5zM146 88h5v5h-5z"/></g>'],
+brick:['#d9e6f2','<path d="M0 94h200v18H0z" fill="#fff"/><path d="M36 52h128v44H36z" fill="#b4513a"/><path d="M30 52 44 36h112l14 16z" fill="#3f5a56"/><path d="M84 30h32v66H84z" fill="#c4604a"/><path d="M80 30c4-22 36-22 40 0z" fill="#3f5a56"/><path d="M99 4h2v10h-2z" fill="#3f5a56"/><g fill="#fff"><path d="M46 60h8v12h-8zM62 60h8v12h-8zM130 60h8v12h-8zM146 60h8v12h-8zM46 78h8v12h-8zM62 78h8v12h-8zM130 78h8v12h-8zM146 78h8v12h-8z"/><circle cx="100" cy="42" r="7"/><path d="M94 74h12v22H94z"/></g>'],
+wheel:['#2b2f63','<g fill="none" stroke="#f4c04e" stroke-width="3"><circle cx="100" cy="52" r="38"/><path d="M100 14v76M62 52h76M73 25l54 54M127 25 73 79" stroke-width="1.5"/></g><path d="m100 52-20 56h6l14-40 14 40h6z" fill="#fff"/><g fill="#d2452f"><circle cx="100" cy="14" r="6"/><circle cx="138" cy="52" r="6"/><circle cx="62" cy="52" r="6"/><circle cx="100" cy="90" r="6"/></g><g fill="#8fd0e8"><circle cx="73" cy="25" r="6"/><circle cx="127" cy="25" r="6"/><circle cx="73" cy="79" r="6"/><circle cx="127" cy="79" r="6"/></g>'],
+spa:['#f4d9c6','<path d="M30 70h140l-12 34H42z" fill="#8a5a3c"/><ellipse cx="100" cy="70" rx="70" ry="13" fill="#7cc3cf"/><ellipse cx="100" cy="72" rx="58" ry="8" fill="#a9dde4"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M76 52c-8-10 8-16 0-28M100 50c-8-12 8-20 0-36M124 52c-8-10 8-16 0-28"/></g>'],
+parf:['#f7d3da','<path d="M76 42h48l-14 48H90z" fill="#fff"/><path d="M80 56h40l-4 12H84z" fill="#d2452f"/><path d="M85 72h30l-4 10H89z" fill="#8a5a3c"/><path d="M97 90h6v10h-6zM84 100h32v5H84z" fill="#fff"/><circle cx="88" cy="36" r="11" fill="#fff6e0"/><circle cx="110" cy="34" r="13" fill="#e88a9a"/><circle cx="99" cy="22" r="7" fill="#c22f2f"/><path d="M99 16c2-6 6-8 10-9" stroke="#4d7a3f" stroke-width="2" fill="none"/>'],
+bowl:['#f2d58c','<path d="M44 56h112c0 30-20 46-56 46S44 86 44 56z" fill="#d2452f"/><ellipse cx="100" cy="56" rx="56" ry="13" fill="#fff"/><ellipse cx="100" cy="57" rx="49" ry="9" fill="#d98b3a"/><circle cx="84" cy="55" r="8" fill="#fff"/><circle cx="84" cy="55" r="4" fill="#f4a72e"/><path d="M104 50h22v9h-22z" fill="#2c3b33"/><path d="M118 50 164 12M124 52l46-34" stroke="#6b4329" stroke-width="4" stroke-linecap="round"/>'],
+bread:['#f8e3b8','<path d="M56 58c-10-36 98-36 88 0v38H56z" fill="#d99a4e"/><path d="M64 60c-6-26 78-26 72 0v28H64z" fill="#fbe6bf"/><circle cx="86" cy="64" r="4"/><circle cx="114" cy="64" r="4"/><path d="M94 72q6 6 12 0" stroke="#18202c" stroke-width="2.5" fill="none"/><circle cx="76" cy="73" r="5" fill="#f0a3a3"/><circle cx="124" cy="73" r="5" fill="#f0a3a3"/>'],
+shop:['#cfe3d6','<path d="M40 48h120v56H40z" fill="#fff"/><path d="M34 26h132l8 24H26z" fill="#23406b"/><path d="M53 26h22l-3 24H45zM97 26h22l4 24H98zM141 26h18l10 24h-22z" fill="#d2452f"/><path d="M54 62h40v28H54z" fill="#8fc3dd"/><path d="M110 62h32v42h-32z" fill="#8a5a3c"/><circle cx="135" cy="84" r="3" fill="#ffe08a"/>'],
+gacha:['#ffe08a','<path d="M64 50h72v54H64z" fill="#d2452f"/><path d="M62 52c0-56 76-56 76 0z" fill="#eaf6fb"/><circle cx="84" cy="40" r="9" fill="#23406b"/><circle cx="104" cy="42" r="9" fill="#f2a33a"/><circle cx="118" cy="32" r="8" fill="#5aa9c9"/><circle cx="98" cy="25" r="8" fill="#e88a9a"/><circle cx="100" cy="72" r="11" fill="#fff"/><path d="M91 70h18v4H91z" fill="#23406b"/><path d="M86 88h28v11H86z" fill="#7d2415"/>'],
+star:['#1a2348','<g fill="#ffe9ae"><circle cx="30" cy="24" r="2"/><circle cx="58" cy="44" r="3"/><circle cx="84" cy="18" r="2"/><circle cx="112" cy="36" r="3"/><circle cx="140" cy="20" r="2"/><circle cx="168" cy="42" r="3"/><circle cx="44" cy="68" r="2"/><circle cx="152" cy="66" r="2"/></g><path d="M58 44 84 18l28 18 28-16 28 22" fill="none" stroke="#8fa6d8"/><path d="M30 112c0-44 140-44 140 0z" fill="#31407a"/><path d="M92 58h16v22H92z" fill="#aab8de"/><circle cx="100" cy="56" r="13" fill="#dfe6f7"/>'],
+park:['#cfe7f3','<path d="M0 84c50-18 150-18 200 0v28H0z" fill="#7fb07a"/><path d="M96 60h9v36h-9z" fill="#6b4329"/><circle cx="84" cy="48" r="20" fill="#f3b9c8"/><circle cx="114" cy="46" r="22" fill="#f7cdd8"/><circle cx="100" cy="32" r="19" fill="#fbdfe6"/><path d="M132 90h36v5h-36zM136 95h4v9h-4zM160 95h4v9h-4z" fill="#8a5a3c"/>'],
+bed:['#33406e','<path d="M150 14a16 16 0 1 0 14 26 18 18 0 0 1-14-26z" fill="#ffe9ae"/><path d="M38 66h124v28H38z" fill="#fff"/><path d="M70 60h92v26H70z" fill="#d2452f"/><path d="M32 44h8v60h-8zM160 70h8v34h-8z" fill="#8a5a3c"/><circle cx="56" cy="60" r="12" fill="#fff6e0"/><path d="M49 60q3 3 6 0M59 60q3 3 6 0" stroke="#18202c" stroke-width="2" fill="none"/>']
+};
+const pic=g=>`<svg class="pic" viewBox="0 0 200 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="background:${P[g][0]}">${P[g][1]}</svg>`;
+
+const $=i=>document.getElementById(i);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const p2=n=>String(n).padStart(2,'0');
+const hm=t=>(t>=1440?'隔天 ':'')+p2(Math.floor(t/60)%24)+':'+p2(t%60);
+const both=t=>`日本 ${hm(t)}（臺灣 ${hm(t-60)}）`;
+const md=s=>{const [,m,d]=s.split('-');return +m+'/'+ +d};
+const map=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const hrs=(c,s)=>c.by&&c.by[s.id]||c.h;
+const ex=(c,s,k)=>(c.by2&&c.by2[s.id]&&c.by2[s.id][k])||c[k];
+
+/* 現在的日本時間 */
+const jp=()=>{const n=new Date(Date.now()+9*36e5);return {d:n.getUTCFullYear()+'-'+p2(n.getUTCMonth()+1)+'-'+p2(n.getUTCDate()),t:n.getUTCHours()*60+n.getUTCMinutes()}};
+const auto=()=>{const n=jp(),td=SLOTS.filter(s=>s.d===n.d);return td.find(s=>n.t<=s.to)||td[td.length-1]||null};
+
+const st=ls.get('jp27-gacha',{});
+st.picks=st.picks||{};
+const live=auto();
+let S=live||SLOTS.find(s=>s.id===st.slot)||SLOTS[0];
+let tm=0;
+const save=()=>ls.set('jp27-gacha',st);
+
+/* 這個時間去還來得及嗎 */
+const ok=(c,s,t)=>{const [o,l,e]=hrs(c,s);return t>=o&&t<=l&&t+c.min<=e&&(!s.hard||t+c.min<=s.to)};
+function setTime(){
+ const n=jp();let a=[];for(let t=S.from;t<=S.to-30;t+=30)a.push(t);
+ tm=S.from;
+ if(n.d===S.d&&n.t>S.from){tm=n.t;a=[n.t,...a.filter(t=>t>n.t)]}
+ $('tm').innerHTML=a.map(t=>`<option value="${t}">${n.d===S.d&&t===n.t?'現在 ':''}${hm(t)}</option>`).join('');
+ $('tm').value=tm;tz();
+}
+const tz=()=>{$('tmh').textContent='日本時間，臺灣 '+hm(tm-60)};
+function face(c){
+ const s=S,[o,l,e]=hrs(c,s),w=ex(c,s,'warn'),on=st.picks[s.id]===c.id;
+ return `<article class="c${on?' on':''}"><div class="hd">${pic(c.g)}<div class="in"><h3>${c.n}</h3>
+ <p class="key">${c.anytime||`<b>日本 ${hm(o)}–${hm(e)}</b> <span class="jp">臺灣 ${hm(o-60)}–${hm(e-60)}</span>`}</p><p class="key">${ex(c,s,'p')}・${c.dur}</p></div></div>
+ ${w?`<p class="warn">${w}</p>`:''}
+ <div class="acts"><button type="button" class="go" data-pick="${c.id}" aria-pressed="${on}">${on?'已選，按一下取消':'選這個'}</button><a class="b" href="${map(c.jp)}">地圖</a>${c.u?`<a class="b" href="${c.u}">官網</a>`:''}</div>
+ <details><summary>怎麼去、最晚幾點到</summary><div class="more"><dl><dt>日文</dt><dd lang="ja">${c.jp}</dd>${c.anytime?'':`<dt>${EST.has(c.id)?'建議':'最晚'}</dt><dd>${both(l)}前到</dd>`}<dt>怎麼去</dt><dd>${c.way}</dd></dl><p class="note">${c.t}</p></div></details></article>`;
+}
+function list(){
+ const all=CARDS.filter(c=>c.s.includes(S.id)),p=all.filter(c=>ok(c,S,tm)),no=all.filter(c=>!p.includes(c));
+ $('msg').textContent=p.length?`這個時間有 ${p.length} 個選擇`:'這個時間都來不及了，早點回去休息吧。';
+ $('list').innerHTML=GROUPS.map(([k,n])=>{const g=p.filter(c=>c.m[0]===k);return g.length?`<section class="grp"><h2>${n}</h2><div class="items">${g.map(face).join('')}</div></section>`:''}).join('');
+ $('late').hidden=!no.length;$('lates').textContent=`這個時間來不及去的（${no.length} 個）`;$('latel').innerHTML=no.map(face).join('');
+}
+function pick(){
+ const c=CARDS.find(c=>c.id===st.picks[S.id]);
+ $('pick').innerHTML=c?`<div class="pick"><p>這個時段選了</p><h2>${c.n}</h2><div class="row"><a class="b" href="${map(c.jp)}">在 Google 地圖開啟</a><button type="button" id="undo">取消</button></div></div>`:'';
+}
+function render(){
+ $('slots').innerHTML=SLOTS.map(s=>`<button type="button" aria-pressed="${s===S}" data-s="${s.id}"><b>${md(s.d)}（${s.w}）${s.n}</b><span>${s.ar}・${s.after}</span></button>`).join('');
+ $('info').innerHTML=`<p>${S.after}後，${both(S.from)}起有空。</p><p class="fix">${S.fix}</p>`;
+ setTime();list();pick();
+}
+$('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=$('slots').scrollLeft;S=SLOTS.find(s=>s.id===b.dataset.s);st.slot=S.id;save();render();$('slots').scrollLeft=x});
+$('tm').addEventListener('change',()=>{tm=+$('tm').value;tz();list()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){const id=b.dataset.pick;if(st.picks[S.id]===id)delete st.picks[S.id];else st.picks[S.id]=id}else if(e.target.id==='undo')delete st.picks[S.id];else return;const k=b&&b.dataset.pick,y=b&&b.getBoundingClientRect().top;save();list();pick();if(k){const n=document.querySelector(`[data-pick="${k}"]`);if(n){scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})}}});
+/* 旅程當天把頁面切回來時，更新現在時間 */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&jp().d===S.d){setTime();list()}});
+render();
+const on=$('slots').querySelector('[aria-pressed=true]');if(on)$('slots').scrollLeft=on.offsetLeft-$('slots').firstElementChild.offsetLeft;
+}
+</script>
+</body>
+</html>
